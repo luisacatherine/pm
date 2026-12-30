@@ -1,3 +1,45 @@
+# Frontend
+
+A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It runs entirely in the browser: there is no backend, sign in or persistence yet, so a refresh resets the board.
+
+## Structure
+
+- `src/app/page.tsx`: the only route, renders `KanbanBoard`
+- `src/app/layout.tsx`: page metadata and Google fonts (Space Grotesk for headings, Manrope for body)
+- `src/app/globals.css`: Tailwind import and the color scheme as CSS variables
+- `src/lib/kanban.ts`: board types, demo data (`initialData`), `moveCard` and `createId`
+- `src/components/KanbanBoard.tsx`: client component that owns all board state and drag and drop handling
+- `src/components/KanbanColumn.tsx`: drop target with an editable title, its cards and the new card form
+- `src/components/KanbanCard.tsx`: draggable card with a remove button
+- `src/components/KanbanCardPreview.tsx`: card shown under the pointer while dragging
+- `src/components/NewCardForm.tsx`: expandable form for adding a card
+
+## Data model
+
+`BoardData` has `columns`, an ordered list, and `cards`, a lookup by card id. Each column holds an ordered `cardIds` list, which determines where each card appears.
+
+## Behavior
+
+- Five fixed columns that can be renamed
+- Cards can be added, removed and dragged within or between columns
+- Cards cannot be edited yet
+- Drag and drop uses dnd-kit with a pointer sensor that activates after 6px, so clicks still work
+
+## Conventions
+
+- State changes are immutable and live in `KanbanBoard`; child components receive callbacks
+- Import from `src` with the `@/` alias
+- Use the CSS variables in `globals.css` for colors
+- Tests find elements by `data-testid`: `column-<id>` and `card-<id>`
+
+## Commands
+
+- `npm run dev`: development server at http://localhost:3000
+- `npm run build`: production build with type checking, including test files
+- `npm run lint`: ESLint
+- `npm run test:unit`: Vitest, for tests beside the code in `src/`
+- `npm run test:e2e`: Playwright, for tests in `tests/`
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
