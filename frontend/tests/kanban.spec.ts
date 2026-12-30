@@ -39,3 +39,28 @@ test("moves a card between columns", async ({ page }) => {
   await page.mouse.up();
   await expect(targetColumn.getByTestId("card-card-1")).toBeVisible();
 });
+
+test("edits a card", async ({ page }) => {
+  await page.goto("/");
+  const card = page.getByTestId("card-card-1");
+  await card.getByRole("button", { name: /^edit/i }).click();
+  await card.getByLabel("Card title").fill("Edited title");
+  await card.getByLabel("Details").fill("Edited details");
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("Edited title")).toBeVisible();
+  await expect(card.getByText("Edited details")).toBeVisible();
+});
+
+test("deletes a card", async ({ page }) => {
+  await page.goto("/");
+  const card = page.getByTestId("card-card-1");
+  await card.getByRole("button", { name: /^delete/i }).click();
+  await expect(card).toHaveCount(0);
+});
+
+test("renames a column", async ({ page }) => {
+  await page.goto("/");
+  const title = page.getByTestId("column-col-backlog").getByLabel("Column title");
+  await title.fill("Ideas");
+  await expect(title).toHaveValue("Ideas");
+});

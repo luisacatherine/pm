@@ -7,4 +7,7 @@ docker build -t pm .
 docker rm -f pm >/dev/null 2>&1 || true
 docker run -d --name pm --env-file .env -p 127.0.0.1:8000:8000 pm >/dev/null
 
+# Wait until the app responds.
+curl -fs -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/api/health
+
 echo "Running at http://localhost:8000"

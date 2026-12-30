@@ -22,4 +22,21 @@ describe("moveCard", () => {
     expect(result[0].cardIds).toEqual(["card-2"]);
     expect(result[1].cardIds).toEqual(["card-3", "card-1"]);
   });
+
+  it("moves a card to the end when dropped on its own column", () => {
+    const result = moveCard(baseColumns, "card-1", "col-a");
+    expect(result[0].cardIds).toEqual(["card-2", "card-1"]);
+  });
+
+  it("moves a card into an empty column", () => {
+    const columns = [...baseColumns, { id: "col-c", title: "C", cardIds: [] }];
+    const result = moveCard(columns, "card-3", "col-c");
+    expect(result[1].cardIds).toEqual([]);
+    expect(result[2].cardIds).toEqual(["card-3"]);
+  });
+
+  it("ignores unknown cards and targets", () => {
+    expect(moveCard(baseColumns, "missing", "col-b")).toBe(baseColumns);
+    expect(moveCard(baseColumns, "card-1", "missing")).toBe(baseColumns);
+  });
 });

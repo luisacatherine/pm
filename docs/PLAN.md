@@ -53,16 +53,16 @@ Success criteria: one command starts the app, the page at http://localhost:8000 
 
 ## Part 3: Add in frontend
 
-- [ ] Set Next.js to static export (`output: "export"`)
-- [ ] Add a Node 26 build stage to the Dockerfile and copy the export into the final image
-- [ ] Serve the export from FastAPI at `/`, replacing the example page
-- [ ] Add card editing (title and details), which the demo lacks
-- [ ] Point Playwright at the running container
+- [x] Set Next.js to static export (`output: "export"`)
+- [x] Add a Node 26 build stage to the Dockerfile and copy the export into the final image
+- [x] Serve the export from FastAPI at `/`, replacing the example page
+- [x] Add card editing (title and details), which the demo lacks
+- [x] Point Playwright at the running container
 
 Tests:
-- [ ] Vitest: rename column; add, edit, cancel edit and delete card; `moveCard` edge cases
-- [ ] Playwright: board loads, add, edit, delete and drag a card
-- [ ] pytest: `/` and static assets are served, API routes still work
+- [x] Vitest: rename column; add, edit, cancel edit and delete card; `moveCard` edge cases
+- [x] Playwright: board loads, add, edit, delete and drag a card
+- [x] pytest: `/` and static assets are served, API routes still work
 
 Success criteria: the full Kanban demo works at http://localhost:8000 from the container, including card editing.
 

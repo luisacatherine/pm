@@ -3,7 +3,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-STATIC_DIR = Path(__file__).parent.parent / "static"
+# The Docker image keeps the same folder layout as the repo.
+STATIC_DIR = Path(__file__).parents[2] / "frontend" / "out"
 
 app = FastAPI(title="Kanban Studio")
 
