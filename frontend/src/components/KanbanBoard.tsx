@@ -9,9 +9,11 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
+import clsx from "clsx";
+import { ChatSidebar } from "@/components/ChatSidebar";
 import { KanbanColumn } from "@/components/KanbanColumn";
 import { KanbanCardPreview } from "@/components/KanbanCardPreview";
-import { saveBoard } from "@/lib/api";
+import { saveBoard, sendChat, type ChatMessage } from "@/lib/api";
 import { createId, moveCard, type BoardData } from "@/lib/kanban";
 
 type KanbanBoardProps = {
@@ -29,7 +31,11 @@ export const KanbanBoard = ({
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   // Saves run one at a time so an older board never overwrites a newer one.
-  const saveQueue = useRef(Promise.resolve());
+  // It resolves to whether the latest save worked.
+  const saveQueue = useRef(Promise.resolve(true));
+  // The board is locked while the AI answers, because saving an edit made in
+  // that time would overwrite the AI's changes.
+  const [isLocked, setIsLocked] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -45,12 +51,32 @@ export const KanbanBoard = ({
       } else {
         setSaveFailed(result === "failed");
       }
+      return result === "saved";
     });
   };
 
   const updateBoard = (nextBoard: BoardData) => {
     setBoard(nextBoard);
     save(nextBoard);
+  };
+
+  const handleChat = async (message: string, history: ChatMessage[]) => {
+    setIsLocked(true);
+    // The AI works on the saved board, so unsaved changes would be lost.
+    const result = (await saveQueue.current)
+      ? await sendChat(message, history)
+      : "failed";
+    setIsLocked(false);
+
+    if (result === "signed-out") {
+      onSessionExpired();
+      return null;
+    }
+    if (result === "failed") {
+      return null;
+    }
+    setBoard(result.board);
+    return result.reply;
   };
 
   const handleLogout = async () => {
@@ -124,7 +150,7 @@ export const KanbanBoard = ({
   const activeCard = activeCardId ? board.cards[activeCardId] : null;
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative overflow-clip">
       <div className="pointer-events-none absolute left-0 top-0 h-[420px] w-[420px] -translate-x-1/3 -translate-y-1/3 rounded-full bg-[radial-gradient(circle,_rgba(32,157,215,0.25)_0%,_rgba(32,157,215,0.05)_55%,_transparent_70%)]" />
       <div className="pointer-events-none absolute bottom-0 right-0 h-[520px] w-[520px] translate-x-1/4 translate-y-1/4 rounded-full bg-[radial-gradient(circle,_rgba(117,57,145,0.18)_0%,_rgba(117,57,145,0.05)_55%,_transparent_75%)]" />
 
@@ -188,34 +214,43 @@ export const KanbanBoard = ({
           </div>
         )}
 
-        <DndContext
-          sensors={sensors}
-          collisionDetection={pointerWithin}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-        >
-          <section className="grid gap-6 lg:grid-cols-5">
-            {board.columns.map((column) => (
-              <KanbanColumn
-                key={column.id}
-                column={column}
-                cards={column.cardIds.map((cardId) => board.cards[cardId])}
-                onRename={handleRenameColumn}
-                onRenameEnd={() => save(board)}
-                onAddCard={handleAddCard}
-                onEditCard={handleEditCard}
-                onDeleteCard={handleDeleteCard}
-              />
-            ))}
-          </section>
-          <DragOverlay>
-            {activeCard ? (
-              <div className="w-[260px]">
-                <KanbanCardPreview card={activeCard} />
-              </div>
-            ) : null}
-          </DragOverlay>
-        </DndContext>
+        <div className="flex flex-col gap-6 lg:flex-row-reverse lg:items-start">
+          <ChatSidebar onSend={handleChat} />
+          <DndContext
+            sensors={sensors}
+            collisionDetection={pointerWithin}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
+          >
+            <section
+              inert={isLocked}
+              className={clsx(
+                "grid min-w-0 flex-1 gap-4 transition-opacity lg:grid-cols-[repeat(5,minmax(190px,1fr))] lg:overflow-x-auto lg:pb-14 min-[1400px]:overflow-visible",
+                isLocked && "opacity-60"
+              )}
+            >
+              {board.columns.map((column) => (
+                <KanbanColumn
+                  key={column.id}
+                  column={column}
+                  cards={column.cardIds.map((cardId) => board.cards[cardId])}
+                  onRename={handleRenameColumn}
+                  onRenameEnd={() => save(board)}
+                  onAddCard={handleAddCard}
+                  onEditCard={handleEditCard}
+                  onDeleteCard={handleDeleteCard}
+                />
+              ))}
+            </section>
+            <DragOverlay>
+              {activeCard ? (
+                <div className="w-[260px]">
+                  <KanbanCardPreview card={activeCard} />
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
+        </div>
       </main>
     </div>
   );

@@ -17,6 +17,7 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 - `src/components/KanbanCardPreview.tsx`: card shown under the pointer while dragging
 - `src/components/CardForm.tsx`: title and details form shared by adding and editing
 - `src/components/NewCardForm.tsx`: button that expands into the form for adding a card
+- `src/components/ChatSidebar.tsx`: AI chat, which owns the conversation. `KanbanBoard` sends the messages and applies the returned board
 - `src/test/board.ts`: board used by the unit tests
 
 ## Data model
@@ -35,6 +36,11 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 - Every change updates the screen at once, then saves the whole board. Column titles are saved on Enter or when they lose focus
 - Saves run one at a time, so an older board never overwrites a newer one
 - A failed save shows a message with a retry button. A 401 returns to the login form
+
+## Chat
+
+- The board is locked (`inert`) while the AI answers, so an edit cannot overwrite the AI's changes
+- A message is sent only after pending saves succeed
 
 ## Conventions
 

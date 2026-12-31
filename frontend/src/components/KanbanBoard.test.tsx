@@ -254,3 +254,137 @@ describe("saving", () => {
     await waitFor(() => expect(onSessionExpired).toHaveBeenCalled());
   });
 });
+
+describe("chat", () => {
+  const changedBoard: BoardData = {
+    ...testBoard,
+    cards: {
+      ...testBoard.cards,
+      "card-1": { id: "card-1", title: "Changed by AI", details: "" },
+    },
+  };
+
+  const sendMessage = (message: string) =>
+    userEvent.type(screen.getByLabelText("Message"), `${message}{Enter}`);
+
+  const board = () => getFirstColumn().parentElement;
+
+  it("shows the reply and updates the board", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ reply: "Renamed it.", board: changedBoard })
+    );
+    renderBoard();
+    await sendMessage("Rename the first card");
+
+    expect(await screen.findByText("Renamed it.")).toBeInTheDocument();
+    expect(screen.getByText("Rename the first card")).toBeInTheDocument();
+    expect(screen.getByText("Changed by AI")).toBeInTheDocument();
+    expect(screen.getByLabelText("Message")).toHaveValue("");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/chat");
+    expect(JSON.parse(options.body)).toEqual({
+      message: "Rename the first card",
+      history: [],
+    });
+  });
+
+  it("sends the conversation with the next message", async () => {
+    fetchMock.mockImplementation(async () =>
+      Response.json({ reply: "Hello.", board: testBoard })
+    );
+    renderBoard();
+    await sendMessage("Hi");
+    await screen.findByText("Hello.");
+    await sendMessage("Again");
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
+      message: "Again",
+      history: [
+        { role: "user", content: "Hi" },
+        { role: "assistant", content: "Hello." },
+      ],
+    });
+  });
+
+  it("locks the board and the chat until the AI replies", async () => {
+    const pending = Promise.withResolvers<Response>();
+    fetchMock.mockReturnValueOnce(pending.promise);
+    renderBoard();
+    await sendMessage("Hi");
+
+    expect(screen.getByText(/^Thinking/)).toBeInTheDocument();
+    expect(board()).toHaveAttribute("inert");
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    await sendMessage("Second");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    pending.resolve(Response.json({ reply: "Hello.", board: testBoard }));
+    expect(await screen.findByText("Hello.")).toBeInTheDocument();
+    expect(board()).not.toHaveAttribute("inert");
+    expect(screen.queryByText(/^Thinking/)).not.toBeInTheDocument();
+  });
+
+  it("does not send a blank message", async () => {
+    renderBoard();
+    await sendMessage("   ");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the AI fails", async () => new Response(null, { status: 502 })],
+    ["the network fails", async () => Promise.reject(new TypeError("offline"))],
+  ])("keeps the message and the board when %s", async (_name, respond) => {
+    fetchMock.mockImplementationOnce(respond);
+    renderBoard();
+    await sendMessage("Hi");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The AI could not complete the request."
+    );
+    expect(screen.getByLabelText("Message")).toHaveValue("Hi");
+    expect(screen.getByText("Align roadmap themes")).toBeInTheDocument();
+    expect(board()).not.toHaveAttribute("inert");
+
+    // The failed message is not part of the conversation.
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ reply: "Hello.", board: testBoard })
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("Hello.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).history).toEqual([]);
+  });
+
+  it("waits for the board to be saved before sending", async () => {
+    const pending = Promise.withResolvers<Response>();
+    fetchMock.mockReturnValueOnce(pending.promise);
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+    await sendMessage("Hi");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    pending.resolve(new Response(null, { status: 204 }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/chat");
+  });
+
+  it("does not send while changes are unsaved", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }));
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+    await sendMessage("Hi");
+
+    await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(2));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("card-card-1")).not.toBeInTheDocument();
+  });
+
+  it("reports an expired session", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    renderBoard();
+    await sendMessage("Hi");
+    await waitFor(() => expect(onSessionExpired).toHaveBeenCalled());
+  });
+});

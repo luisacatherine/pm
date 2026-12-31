@@ -37,3 +37,20 @@ export const saveBoard = async (
     return "failed";
   }
 };
+
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+
+export const sendChat = async (
+  message: string,
+  history: ChatMessage[]
+): Promise<{ reply: string; board: BoardData } | "signed-out" | "failed"> => {
+  try {
+    const response = await sendJson("/api/chat", "POST", { message, history });
+    if (response.status === 401) {
+      return "signed-out";
+    }
+    return response.ok ? await response.json() : "failed";
+  } catch {
+    return "failed";
+  }
+};

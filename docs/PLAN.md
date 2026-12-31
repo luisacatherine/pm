@@ -36,6 +36,10 @@ AI:
 - If the AI fails or suggests an invalid change, the route returns 502 with a general message, changes nothing and logs the cause.
 - The AI is told that card text is content, not instructions. It could still be misled, but can only create, edit and move cards.
 - Each chat message sends the whole board and conversation to OpenRouter and the provider it picks.
+- The board is locked while the AI answers. Every save sends the whole board, so an edit made in that time would overwrite the AI's changes.
+- A chat message waits for pending saves, and is not sent while changes are unsaved, because the reply replaces the board on screen.
+- A message that fails returns to the input so it can be sent again, and is left out of the conversation.
+- The chat sits beside the board on wide screens and above it on narrow ones. The columns scroll sideways when they do not all fit.
 
 Testing:
 - End-to-end tests use the installed Google Chrome and their own temporary container on port 18000, so they never touch the real board. They run one at a time because they share one account.
@@ -164,7 +168,7 @@ Success criteria: the board is persistent, including across a container rebuild.
 
 ## Part 8: AI connectivity
 
-Status: working with a real AI. There is no budget for OpenRouter calls, so the app uses the free model `z-ai/glm-5.3:free` instead of `openai/gpt-oss-120b`. Its shared free capacity is sometimes overloaded, and requests then fail with a 429 until it frees up. Both live tests have passed, but not on every run, and they have not been run from inside the container.
+Status: working with a real AI. There is no budget for OpenRouter calls, so the app uses the free model `z-ai/glm-5.3:free` instead of `openai/gpt-oss-120b`. Its shared free capacity is sometimes overloaded, and requests then fail with a 429 until it frees up. Both live tests have passed, but not on every run. The real AI also works from inside the container.
 
 - [x] Add an OpenRouter client using `OPENROUTER_API_KEY`
 - [x] Ask "What is 2+2?" and confirm the answer
@@ -196,16 +200,18 @@ Success criteria: natural language requests change the saved board correctly, an
 
 ## Part 10: AI chat sidebar
 
-- [ ] Build the sidebar using the project color scheme: messages, input, loading and error states
-- [ ] Keep the conversation in browser state and send it with each message
-- [ ] Wait for pending board saves before sending a message
-- [ ] Update the board from the chat response without a page refresh
-- [ ] Make sure a board edit made while the AI is answering cannot overwrite the AI's changes
-- [ ] Keep the board usable with the sidebar open, including on smaller screens
+Status: done. Create, edit and move all worked through the chat with the real AI, in a container. Some messages needed retrying because the free model was busy.
+
+- [x] Build the sidebar using the project color scheme: messages, input, loading and error states
+- [x] Keep the conversation in browser state and send it with each message
+- [x] Wait for pending board saves before sending a message
+- [x] Update the board from the chat response without a page refresh
+- [x] Make sure a board edit made while the AI is answering cannot overwrite the AI's changes
+- [x] Keep the board usable with the sidebar open, including on smaller screens
 
 Tests:
-- [ ] Vitest with a mocked API: send, loading, reply, error, board update
-- [ ] Playwright with a mocked chat response: the board updates automatically
-- [ ] Manual, live: create, edit and move cards through chat
+- [x] Vitest with a mocked API: send, loading, reply, error, board update
+- [x] Playwright with a mocked chat response: the board updates automatically
+- [x] Manual, live: create, edit and move cards through chat
 
 Success criteria: the user can manage cards by chatting, and changes appear on the board immediately and persist.
