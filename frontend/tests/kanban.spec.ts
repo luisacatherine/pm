@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { resetBoard, signIn } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await signIn(page);
-  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
+  await resetBoard(page);
 });
 
 test("loads the kanban board", async ({ page }) => {
@@ -84,4 +84,40 @@ test("reorders cards within a column", async ({ page }) => {
 
   await expect(cards.nth(0)).toHaveAttribute("data-testid", "card-card-2");
   await expect(cards.nth(1)).toHaveAttribute("data-testid", "card-card-1");
+});
+
+test("drops a card into an empty column wherever the pointer is", async ({ page }) => {
+  const card = page.getByTestId("card-card-1");
+  const review = page.getByTestId("column-col-review");
+
+  for (const offset of [60, 120, 200, 300]) {
+    await resetBoard(page);
+    await review.getByRole("button", { name: /^delete/i }).click();
+    await expect(review.getByText("Drop a card here")).toBeVisible();
+
+    const from = await card.boundingBox();
+    const to = await review.boundingBox();
+    if (!from || !to) {
+      throw new Error("Unable to resolve drag coordinates.");
+    }
+
+    await page.mouse.move(from.x + from.width / 2, from.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + offset, { steps: 12 });
+    await page.mouse.up();
+    await expect(review.getByTestId("card-card-1")).toBeVisible();
+  }
+});
+
+test("shows what can be edited, dragged and clicked", async ({ page }) => {
+  const title = page.getByTestId("column-col-backlog").getByLabel("Column title");
+  const card = page.getByTestId("card-card-1");
+  const edit = card.getByRole("button", { name: /^edit/i });
+
+  await expect(title).toHaveCSS("cursor", "text");
+  await expect(card).toHaveCSS("cursor", "grab");
+  await expect(edit).toHaveCSS("cursor", "pointer");
+
+  await edit.click();
+  await expect(card).not.toHaveCSS("cursor", "grab");
 });

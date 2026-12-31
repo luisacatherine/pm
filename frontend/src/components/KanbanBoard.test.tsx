@@ -1,17 +1,48 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { KanbanBoard } from "@/components/KanbanBoard";
+import type { BoardData } from "@/lib/kanban";
+import { testBoard } from "@/test/board";
+
+const fetchMock = vi.fn();
+const onLogout = vi.fn();
+const onSessionExpired = vi.fn();
+
+const renderBoard = () =>
+  render(
+    <KanbanBoard
+      initialBoard={testBoard}
+      onLogout={onLogout}
+      onSessionExpired={onSessionExpired}
+    />
+  );
+
+const savedBoards = (): BoardData[] =>
+  fetchMock.mock.calls.map(([, options]) => JSON.parse(options.body));
+
+const deleteCard = (title: string) =>
+  userEvent.click(screen.getByRole("button", { name: `Delete ${title}` }));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  fetchMock.mockImplementation(async () => new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const getFirstColumn = () => screen.getAllByTestId(/column-/i)[0];
 
 describe("KanbanBoard", () => {
   it("renders five columns", () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
   });
 
   it("renames a column", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     const column = getFirstColumn();
     const input = within(column).getByLabelText("Column title");
     await userEvent.clear(input);
@@ -20,7 +51,7 @@ describe("KanbanBoard", () => {
   });
 
   it("adds and removes a card", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     const column = getFirstColumn();
     const addButton = within(column).getByRole("button", {
       name: /add a card/i,
@@ -45,7 +76,7 @@ describe("KanbanBoard", () => {
   });
 
   it("edits a card", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(within(card).getByRole("button", { name: /^edit/i }));
 
@@ -64,7 +95,7 @@ describe("KanbanBoard", () => {
   });
 
   it("discards changes when an edit is cancelled", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(within(card).getByRole("button", { name: /^edit/i }));
     await userEvent.type(within(card).getByLabelText("Card title"), " changed");
@@ -74,7 +105,7 @@ describe("KanbanBoard", () => {
   });
 
   it("does not save a blank title", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(within(card).getByRole("button", { name: /^edit/i }));
     const titleInput = within(card).getByLabelText("Card title");
@@ -86,7 +117,7 @@ describe("KanbanBoard", () => {
   });
 
   it("discards a new card when cancelled", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     const column = getFirstColumn();
     await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
     await userEvent.type(within(column).getByLabelText("Card title"), "Unwanted");
@@ -100,7 +131,7 @@ describe("KanbanBoard", () => {
   });
 
   it("adds placeholder text to a card without details", async () => {
-    render(<KanbanBoard onLogout={() => {}} />);
+    renderBoard();
     const column = getFirstColumn();
     await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
     await userEvent.type(within(column).getByLabelText("Card title"), "Title only");
@@ -108,5 +139,108 @@ describe("KanbanBoard", () => {
 
     expect(within(column).getByText("Title only")).toBeInTheDocument();
     expect(within(column).getByText("No details yet.")).toBeInTheDocument();
+  });
+});
+
+describe("saving", () => {
+  it("does not save until something changes", () => {
+    renderBoard();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("saves a renamed column once, when it loses focus", async () => {
+    renderBoard();
+    const input = within(getFirstColumn()).getByLabelText("Column title");
+    await userEvent.type(input, " items");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await userEvent.tab();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/board");
+    expect(fetchMock.mock.calls[0][1].method).toBe("PUT");
+    expect(savedBoards()[0].columns[0].title).toBe("Backlog items");
+  });
+
+  it("saves an added card", async () => {
+    renderBoard();
+    const column = getFirstColumn();
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    await userEvent.type(within(column).getByLabelText("Card title"), "New card");
+    await userEvent.click(within(column).getByRole("button", { name: "Add card" }));
+
+    const [board] = savedBoards();
+    const newId = board.columns[0].cardIds[2];
+    expect(board.cards[newId].title).toBe("New card");
+  });
+
+  it("saves an edited card", async () => {
+    renderBoard();
+    const card = screen.getByTestId("card-card-1");
+    await userEvent.click(within(card).getByRole("button", { name: /^edit/i }));
+    await userEvent.type(within(card).getByLabelText("Card title"), " v2");
+    await userEvent.click(within(card).getByRole("button", { name: "Save" }));
+
+    expect(savedBoards()[0].cards["card-1"].title).toBe("Align roadmap themes v2");
+  });
+
+  it("saves a deleted card", async () => {
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+
+    const [board] = savedBoards();
+    expect(board.cards["card-1"]).toBeUndefined();
+    expect(board.columns[0].cardIds).toEqual(["card-2"]);
+  });
+
+  it("waits for one save to finish before starting the next", async () => {
+    const pending = Promise.withResolvers<Response>();
+    fetchMock.mockReturnValueOnce(pending.promise);
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+    await deleteCard("Gather customer signals");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    pending.resolve(new Response(null, { status: 204 }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(savedBoards()[1].columns[0].cardIds).toEqual([]);
+  });
+
+  it("finishes saving before logging out", async () => {
+    const pending = Promise.withResolvers<Response>();
+    fetchMock.mockReturnValueOnce(pending.promise);
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+    expect(onLogout).not.toHaveBeenCalled();
+
+    pending.resolve(new Response(null, { status: 204 }));
+    await waitFor(() => expect(onLogout).toHaveBeenCalled());
+  });
+
+  it.each([
+    ["the server fails", async () => new Response(null, { status: 500 })],
+    ["the network fails", async () => Promise.reject(new TypeError("offline"))],
+  ])("shows an error when %s, and can retry", async (_name, respond) => {
+    fetchMock.mockImplementationOnce(respond);
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Your latest changes are not saved."
+    );
+    expect(screen.queryByTestId("card-card-1")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    );
+    expect(savedBoards()[1]).toEqual(savedBoards()[0]);
+  });
+
+  it("reports an expired session", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+    await waitFor(() => expect(onSessionExpired).toHaveBeenCalled());
   });
 });

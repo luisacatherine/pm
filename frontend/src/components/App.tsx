@@ -3,28 +3,52 @@
 import { useEffect, useState } from "react";
 import { KanbanBoard } from "@/components/KanbanBoard";
 import { LoginForm } from "@/components/LoginForm";
-import { fetchIsSignedIn, logout } from "@/lib/api";
+import { fetchBoard, logout } from "@/lib/api";
+import type { BoardData } from "@/lib/kanban";
+
+type AppState = "loading" | "signed-out" | "error" | BoardData;
+
+const loadBoard = async (): Promise<AppState> => {
+  try {
+    return (await fetchBoard()) ?? "signed-out";
+  } catch {
+    return "error";
+  }
+};
 
 export const App = () => {
-  // null until the session check completes.
-  const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
+  const [state, setState] = useState<AppState>("loading");
 
   useEffect(() => {
-    fetchIsSignedIn().then(setIsSignedIn);
+    loadBoard().then(setState);
   }, []);
 
   const handleLogout = async () => {
     await logout();
-    setIsSignedIn(false);
+    setState("signed-out");
   };
 
-  if (isSignedIn === null) {
+  if (state === "loading") {
     return null;
   }
 
-  return isSignedIn ? (
-    <KanbanBoard onLogout={handleLogout} />
-  ) : (
-    <LoginForm onLogin={() => setIsSignedIn(true)} />
+  if (state === "error") {
+    return (
+      <p role="alert" className="p-8 text-center font-semibold">
+        Unable to load your board. Please refresh the page.
+      </p>
+    );
+  }
+
+  if (state === "signed-out") {
+    return <LoginForm onLogin={async () => setState(await loadBoard())} />;
+  }
+
+  return (
+    <KanbanBoard
+      initialBoard={state}
+      onLogout={handleLogout}
+      onSessionExpired={() => setState("signed-out")}
+    />
   );
 };

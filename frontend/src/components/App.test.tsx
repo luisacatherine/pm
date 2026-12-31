@@ -1,12 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "@/components/App";
+import { testBoard } from "@/test/board";
 
 const fetchMock = vi.fn();
 
-const respondWith = (...statuses: number[]) =>
-  statuses.forEach((status) =>
-    fetchMock.mockResolvedValueOnce(new Response(null, { status }))
+const respondWith = (...responses: (number | object)[]) =>
+  responses.forEach((response) =>
+    fetchMock.mockResolvedValueOnce(
+      typeof response === "number"
+        ? new Response(null, { status: response })
+        : Response.json(response)
+    )
   );
 
 const signIn = async () => {
@@ -25,15 +30,16 @@ describe("App", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows the board when already signed in", async () => {
-    respondWith(200);
+  it("shows the saved board when already signed in", async () => {
+    respondWith(testBoard);
     render(<App />);
     expect(await screen.findAllByTestId(/^column-/)).toHaveLength(5);
+    expect(screen.getByText("Align roadmap themes")).toBeInTheDocument();
     expect(screen.queryByLabelText("Username")).not.toBeInTheDocument();
   });
 
-  it("shows the board after signing in", async () => {
-    respondWith(401, 200);
+  it("loads the board after signing in", async () => {
+    respondWith(401, 200, testBoard);
     render(<App />);
     await signIn();
 
@@ -57,7 +63,7 @@ describe("App", () => {
     expect(screen.queryAllByTestId(/^column-/)).toHaveLength(0);
   });
 
-  it("shows a general error when the server fails", async () => {
+  it("shows a general error when signing in fails", async () => {
     respondWith(401, 500);
     render(<App />);
     await signIn();
@@ -67,13 +73,31 @@ describe("App", () => {
     );
   });
 
+  it("shows an error when the board cannot be loaded", async () => {
+    respondWith(500);
+    render(<App />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unable to load your board."
+    );
+  });
+
   it("returns to the login form after logging out", async () => {
-    respondWith(200, 204);
+    respondWith(testBoard, 204);
     render(<App />);
     await userEvent.click(await screen.findByRole("button", { name: "Log out" }));
 
     expect(await screen.findByLabelText("Username")).toBeInTheDocument();
     expect(fetchMock.mock.calls[1][0]).toBe("/api/logout");
     expect(screen.queryAllByTestId(/^column-/)).toHaveLength(0);
+  });
+
+  it("returns to the login form when the session has expired", async () => {
+    respondWith(testBoard, 401);
+    render(<App />);
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Delete Align roadmap themes" })
+    );
+
+    expect(await screen.findByLabelText("Username")).toBeInTheDocument();
   });
 });

@@ -9,6 +9,7 @@ type KanbanColumnProps = {
   column: Column;
   cards: Card[];
   onRename: (columnId: string, title: string) => void;
+  onRenameEnd: () => void;
   onAddCard: (columnId: string, title: string, details: string) => void;
   onEditCard: (cardId: string, title: string, details: string) => void;
   onDeleteCard: (columnId: string, cardId: string) => void;
@@ -18,6 +19,7 @@ export const KanbanColumn = ({
   column,
   cards,
   onRename,
+  onRenameEnd,
   onAddCard,
   onEditCard,
   onDeleteCard,
@@ -44,7 +46,9 @@ export const KanbanColumn = ({
           <input
             value={column.title}
             onChange={(event) => onRename(column.id, event.target.value)}
-            className="mt-3 w-full bg-transparent font-display text-lg font-semibold text-[var(--navy-dark)] outline-none"
+            onBlur={onRenameEnd}
+            className="-mx-2 mt-2 w-[calc(100%+1rem)] cursor-text rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-lg font-semibold text-[var(--navy-dark)] outline-none transition hover:border-[var(--gray-text)] hover:bg-[var(--surface)] focus:border-[var(--primary-blue)] focus:bg-white"
+            title="Click to rename"
             aria-label="Column title"
           />
         </div>

@@ -117,16 +117,16 @@ Success criteria: all backend tests pass, and a board change survives a containe
 
 ## Part 7: Frontend and backend
 
-- [ ] Load the board from the API after sign in
-- [ ] Save after each add, edit, move and delete, and when a column title loses focus
-- [ ] Update the UI immediately, and show an error if a save fails
-- [ ] Send saves one at a time so an older save cannot overwrite a newer one
-- [ ] Return to the login form if the API responds with 401
-- [ ] Remove the hardcoded board from the frontend
+- [x] Load the board from the API after sign in
+- [x] Save after each add, edit, move and delete, and when a column title loses focus
+- [x] Update the UI immediately, and show an error if a save fails
+- [x] Send saves one at a time so an older save cannot overwrite a newer one
+- [x] Return to the login form if the API responds with 401
+- [x] Remove the hardcoded board from the frontend
 
 Tests:
-- [ ] Vitest with a mocked API: load, each kind of save, failed save, 401
-- [ ] Playwright: every kind of change survives a page refresh and signing in again
+- [x] Vitest with a mocked API: load, each kind of save, failed save, 401
+- [x] Playwright: every kind of change survives a page refresh and signing in again
 
 Success criteria: the board is persistent, including across a container rebuild.
 

@@ -18,6 +18,12 @@
   --font-sans: var(--font-body);
 }
 
+@layer base {
+  button {
+    cursor: pointer;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

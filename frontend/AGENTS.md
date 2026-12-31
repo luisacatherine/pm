@@ -1,15 +1,15 @@
 # Frontend
 
-A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It is built as a static export and served by the FastAPI backend. Sign in uses the backend, but board state is only in the browser, so a refresh resets the board.
+A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It is built as a static export and served by the FastAPI backend. Sign in and the board use the backend API, so changes persist.
 
 ## Structure
 
 - `src/app/page.tsx`: the only route, renders `App`
 - `src/app/layout.tsx`: page metadata and Google fonts (Space Grotesk for headings, Manrope for body)
 - `src/app/globals.css`: Tailwind import and the color scheme as CSS variables
-- `src/lib/kanban.ts`: board types, demo data (`initialData`), `moveCard` and `createId`
+- `src/lib/kanban.ts`: board types, `moveCard` and `createId`
 - `src/lib/api.ts`: calls to the backend API
-- `src/components/App.tsx`: client component that checks the session and shows the login form or the board
+- `src/components/App.tsx`: client component that loads the board, or shows the login form when there is no session
 - `src/components/LoginForm.tsx`: username and password form
 - `src/components/KanbanBoard.tsx`: component that owns all board state and drag and drop handling
 - `src/components/KanbanColumn.tsx`: drop target with an editable title, its cards and the new card form
@@ -17,6 +17,7 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 - `src/components/KanbanCardPreview.tsx`: card shown under the pointer while dragging
 - `src/components/CardForm.tsx`: title and details form shared by adding and editing
 - `src/components/NewCardForm.tsx`: button that expands into the form for adding a card
+- `src/test/board.ts`: board used by the unit tests
 
 ## Data model
 
@@ -28,6 +29,12 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 - Cards can be added, edited, removed and dragged within or between columns
 - A card cannot be dragged while it is being edited
 - Drag and drop uses dnd-kit with a pointer sensor that activates after 6px, so clicks still work
+
+## Saving
+
+- Every change updates the screen at once, then saves the whole board. Column titles are saved when they lose focus
+- Saves run one at a time, so an older board never overwrites a newer one
+- A failed save shows a message with a retry button. A 401 returns to the login form
 
 ## Conventions
 
@@ -42,7 +49,7 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 - `npm run build`: static export to `out/`, with type checking that includes test files
 - `npm run lint`: ESLint
 - `npm run test:unit`: Vitest, for tests beside the code in `src/`
-- `npm run test:e2e`: Playwright, for tests in `tests/`. Uses the installed Google Chrome. Start the app with `scripts/start.sh` first
+- `npm run test:e2e`: Playwright, for tests in `tests/`. Uses the installed Google Chrome. It builds and starts its own container on port 18000 with a temporary database, so it needs Docker running but never touches the real board
 
 <!-- BEGIN:nextjs-agent-rules -->
 
