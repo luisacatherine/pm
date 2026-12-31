@@ -4,11 +4,13 @@ A FastAPI app that serves the API under `/api` and static files at `/`. Python p
 
 ## Structure
 
-- `app/main.py`: the app, its API routes and the static file mount
+- `app/main.py`: creates the app, and adds the routes and the static file mount
+- `app/routes/`: the API routes, in `auth.py`, `board.py` and `chat.py`. `auth.py` also provides `CurrentUser`
 - `app/board.py`: Pydantic models for the board, including the check that columns and cards agree
 - `app/database.py`: all SQLite access. Creates the tables, adds users and reads and saves boards
-- `app/ai.py`: calls the AI through OpenRouter and returns its answer as a Pydantic model
-- `app/chat.py`: the AI's instructions, its answer format, and applying its changes to a board
+- `app/ai/client.py`: calls the AI through OpenRouter and returns its answer as a Pydantic model
+- `app/ai/assistant.py`: the AI's instructions and answer format, and asking it about a board
+- `app/ai/operations.py`: the changes the AI can make, and applying them to a board
 - `app/demo_board.json`: the board given to a new user
 - `tests/`: pytest tests. Each test uses its own temporary database
 

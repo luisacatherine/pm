@@ -6,7 +6,8 @@ from threading import Thread
 import pytest
 from fastapi.testclient import TestClient
 
-from app import ai, database
+from app import database
+from app.ai import client as ai_client
 from app.main import app
 
 # The app needs a key to start. Live tests provide a real one.
@@ -55,7 +56,7 @@ def openrouter(monkeypatch):
     server.requests = []
     server.status = 200
     server.before_answer = lambda: None
-    monkeypatch.setattr(ai, "BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setattr(ai_client, "BASE_URL", f"http://127.0.0.1:{server.server_port}")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
     yield server
@@ -69,6 +70,6 @@ def completion(content):
         "id": "1",
         "object": "chat.completion",
         "created": 0,
-        "model": ai.MODEL,
+        "model": ai_client.MODEL,
         "choices": [{"index": 0, "finish_reason": "stop", "message": message}],
     }

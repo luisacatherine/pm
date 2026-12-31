@@ -47,6 +47,6 @@ One FastAPI process serves the API under `/api` and the Next.js static export at
 
 **Saving.** `KanbanBoard.tsx` owns all board state. Each change updates the screen, then `PUT`s the whole board through a queue that runs one save at a time. The backend rejects boards whose cards and columns disagree, or whose column ids or order changed.
 
-**AI chat.** The AI returns a reply and a list of create, edit and move operations, never a board. `backend/app/chat.py` applies them to the latest saved board in one transaction, all or nothing. A new AI ability needs an operation model, a case in `apply_operations` and an update to `INSTRUCTIONS`.
+**AI chat.** The AI returns a reply and a list of create, edit and move operations, never a board. `backend/app/routes/chat.py` applies them to the latest saved board in one transaction, all or nothing. A new AI ability needs an operation model and a case in `apply_operations` (`backend/app/ai/operations.py`), and an update to `INSTRUCTIONS` (`backend/app/ai/assistant.py`).
 
 **Saves and chat must not overlap.** Because every save sends the whole board, an edit made while the AI is answering would overwrite its changes. `handleChat` therefore waits for pending saves, locks the board, and replaces it with the returned one. Keep this intact when adding new ways to edit the board.

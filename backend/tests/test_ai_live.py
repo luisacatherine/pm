@@ -3,7 +3,7 @@
 import pytest
 from pydantic import BaseModel
 
-from app.ai import ask
+from app.ai.client import ask
 
 pytestmark = pytest.mark.live
 
