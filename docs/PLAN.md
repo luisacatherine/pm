@@ -68,16 +68,16 @@ Success criteria: the full Kanban demo works at http://localhost:8000 from the c
 
 ## Part 4: Sign in
 
-- [ ] Add login, logout and me routes, using Starlette's session middleware
-- [ ] Generate the session signing key at startup (restarting the app signs users out)
-- [ ] Add a login form, shown at `/` when there is no session
-- [ ] Add a log out button to the board header
-- [ ] Show a clear message for wrong credentials
+- [x] Add login, logout and me routes, using Starlette's session middleware
+- [x] Generate the session signing key at startup (restarting the app signs users out)
+- [x] Add a login form, shown at `/` when there is no session
+- [x] Add a log out button to the board header
+- [x] Show a clear message for wrong credentials
 
 Tests:
-- [ ] pytest: correct and wrong credentials, me with and without a session, logout ends the session
-- [ ] Vitest: login form submit and error message
-- [ ] Playwright: board hidden before login, login, refresh stays signed in, logout
+- [x] pytest: correct and wrong credentials, me with and without a session, logout ends the session
+- [x] Vitest: login form submit and error message
+- [x] Playwright: board hidden before login, login, refresh stays signed in, logout
 
 Success criteria: the board is visible only after signing in, and logging out returns to the login form.
 

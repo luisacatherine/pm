@@ -6,12 +6,12 @@ const getFirstColumn = () => screen.getAllByTestId(/column-/i)[0];
 
 describe("KanbanBoard", () => {
   it("renders five columns", () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
   });
 
   it("renames a column", async () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     const column = getFirstColumn();
     const input = within(column).getByLabelText("Column title");
     await userEvent.clear(input);
@@ -20,7 +20,7 @@ describe("KanbanBoard", () => {
   });
 
   it("adds and removes a card", async () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     const column = getFirstColumn();
     const addButton = within(column).getByRole("button", {
       name: /add a card/i,
@@ -45,7 +45,7 @@ describe("KanbanBoard", () => {
   });
 
   it("edits a card", async () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(within(card).getByRole("button", { name: /^edit/i }));
 
@@ -64,7 +64,7 @@ describe("KanbanBoard", () => {
   });
 
   it("discards changes when an edit is cancelled", async () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(within(card).getByRole("button", { name: /^edit/i }));
     await userEvent.type(within(card).getByLabelText("Card title"), " changed");
@@ -74,7 +74,7 @@ describe("KanbanBoard", () => {
   });
 
   it("does not save a blank title", async () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     const card = screen.getByTestId("card-card-1");
     await userEvent.click(within(card).getByRole("button", { name: /^edit/i }));
     const titleInput = within(card).getByLabelText("Card title");
@@ -86,7 +86,7 @@ describe("KanbanBoard", () => {
   });
 
   it("discards a new card when cancelled", async () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     const column = getFirstColumn();
     await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
     await userEvent.type(within(column).getByLabelText("Card title"), "Unwanted");
@@ -100,7 +100,7 @@ describe("KanbanBoard", () => {
   });
 
   it("adds placeholder text to a card without details", async () => {
-    render(<KanbanBoard />);
+    render(<KanbanBoard onLogout={() => {}} />);
     const column = getFirstColumn();
     await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
     await userEvent.type(within(column).getByLabelText("Card title"), "Title only");

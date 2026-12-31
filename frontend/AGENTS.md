@@ -1,14 +1,17 @@
 # Frontend
 
-A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It is built as a static export and served by the FastAPI backend. All state is in the browser: there is no sign in or persistence yet, so a refresh resets the board.
+A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It is built as a static export and served by the FastAPI backend. Sign in uses the backend, but board state is only in the browser, so a refresh resets the board.
 
 ## Structure
 
-- `src/app/page.tsx`: the only route, renders `KanbanBoard`
+- `src/app/page.tsx`: the only route, renders `App`
 - `src/app/layout.tsx`: page metadata and Google fonts (Space Grotesk for headings, Manrope for body)
 - `src/app/globals.css`: Tailwind import and the color scheme as CSS variables
 - `src/lib/kanban.ts`: board types, demo data (`initialData`), `moveCard` and `createId`
-- `src/components/KanbanBoard.tsx`: client component that owns all board state and drag and drop handling
+- `src/lib/api.ts`: calls to the backend API
+- `src/components/App.tsx`: client component that checks the session and shows the login form or the board
+- `src/components/LoginForm.tsx`: username and password form
+- `src/components/KanbanBoard.tsx`: component that owns all board state and drag and drop handling
 - `src/components/KanbanColumn.tsx`: drop target with an editable title, its cards and the new card form
 - `src/components/KanbanCard.tsx`: draggable card with edit and remove buttons; editing happens in place
 - `src/components/KanbanCardPreview.tsx`: card shown under the pointer while dragging
@@ -35,11 +38,11 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 
 ## Commands
 
-- `npm run dev`: development server at http://localhost:3000
+- `npm run dev`: development server at http://localhost:3000. It has no backend, so signing in only works through the container
 - `npm run build`: static export to `out/`, with type checking that includes test files
 - `npm run lint`: ESLint
 - `npm run test:unit`: Vitest, for tests beside the code in `src/`
-- `npm run test:e2e`: Playwright, for tests in `tests/`. Start the app with `scripts/start.sh` first
+- `npm run test:e2e`: Playwright, for tests in `tests/`. Uses the installed Google Chrome. Start the app with `scripts/start.sh` first
 
 <!-- BEGIN:nextjs-agent-rules -->
 
