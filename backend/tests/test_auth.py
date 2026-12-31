@@ -1,14 +1,6 @@
 import pytest
-from fastapi.testclient import TestClient
 
-from app.main import app
-
-CREDENTIALS = {"username": "user", "password": "password"}
-
-
-@pytest.fixture
-def client():
-    return TestClient(app)
+from tests.conftest import CREDENTIALS
 
 
 def test_login_starts_session(client):

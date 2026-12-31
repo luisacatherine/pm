@@ -19,5 +19,8 @@ RUN uv sync --locked --no-dev
 COPY backend/app ./app
 COPY --from=frontend /app/frontend/out /app/frontend/out
 
+RUN mkdir /data
+ENV DATABASE_PATH=/data/pm.db
+
 EXPOSE 8000
 CMD [".venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

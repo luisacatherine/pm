@@ -100,18 +100,18 @@ Success criteria: the user has approved the schema.
 
 ## Part 6: Backend
 
-- [ ] Create the database and tables at startup if they do not exist
-- [ ] Seed the `user` account and its board with the current demo data
-- [ ] Define Pydantic models matching `BoardData`
-- [ ] Reject boards whose columns and cards disagree: missing, duplicated or orphaned cards, or a changed set of columns
-- [ ] Add `GET /api/board` and `PUT /api/board`, both requiring a session
-- [ ] Mount the Docker volume for the database file
+- [x] Create the database and tables at startup if they do not exist
+- [x] Seed the `user` account and its board with the current demo data
+- [x] Define Pydantic models matching `BoardData`
+- [x] Reject boards whose columns and cards disagree: missing, duplicated or orphaned cards, or a changed set of columns
+- [x] Add `GET /api/board` and `PUT /api/board`, both requiring a session
+- [x] Mount the Docker volume for the database file
 
 Tests (pytest, each with a temporary database):
-- [ ] Database is created and seeded when missing, and left alone when present
-- [ ] Read and update the board, and confirm the change persists
-- [ ] 401 without a session, 422 for invalid boards
-- [ ] Two users cannot see each other's boards
+- [x] Database is created and seeded when missing, and left alone when present
+- [x] Read and update the board, and confirm the change persists
+- [x] 401 without a session, 422 for invalid boards
+- [x] Two users cannot see each other's boards
 
 Success criteria: all backend tests pass, and a board change survives a container restart.
 

@@ -1,4 +1,6 @@
 import secrets
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
@@ -7,6 +9,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.sessions import SessionMiddleware
 
+from app import database
+from app.board import Board
+
 # The Docker image keeps the same folder layout as the repo.
 STATIC_DIR = Path(__file__).parents[2] / "frontend" / "out"
 
@@ -14,7 +19,15 @@ STATIC_DIR = Path(__file__).parents[2] / "frontend" / "out"
 USERNAME = "user"
 PASSWORD = "password"
 
-app = FastAPI(title="Kanban Studio")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    database.create_database()
+    database.add_user(USERNAME)
+    yield
+
+
+app = FastAPI(title="Kanban Studio", lifespan=lifespan)
 # The key changes on every start, so restarting the app signs users out.
 app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32))
 
@@ -59,6 +72,21 @@ def logout(request: Request) -> None:
 @app.get("/api/me")
 def me(user: CurrentUser) -> User:
     return user
+
+
+@app.get("/api/board")
+def get_board(user: CurrentUser) -> Board:
+    return database.get_board(user.username)
+
+
+@app.put("/api/board", status_code=204)
+def put_board(board: Board, user: CurrentUser) -> None:
+    saved = database.get_board(user.username)
+    if [column.id for column in board.columns] != [
+        column.id for column in saved.columns
+    ]:
+        raise HTTPException(status_code=422, detail="Columns cannot be changed")
+    database.save_board(user.username, board)
 
 
 # Mounted last so that API routes take precedence.

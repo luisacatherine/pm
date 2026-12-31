@@ -5,7 +5,10 @@ A FastAPI app that serves the API under `/api` and static files at `/`. Python p
 ## Structure
 
 - `app/main.py`: the app, its API routes and the static file mount
-- `tests/`: pytest tests
+- `app/board.py`: Pydantic models for the board, including the check that columns and cards agree
+- `app/database.py`: all SQLite access. Creates the tables, adds users and reads and saves boards
+- `app/demo_board.json`: the board given to a new user
+- `tests/`: pytest tests. Each test uses its own temporary database
 
 ## Sign in
 
@@ -14,6 +17,10 @@ The only account is hardcoded as `user` / `password`. Signing in stores the user
 The page at `/` is the frontend's static export in `frontend/out`. Run `npm run build` in `frontend/` before running the backend or its tests outside Docker. The Docker build does this itself.
 
 The static mount must stay after the API routes, because it matches every path.
+
+## Database
+
+The design is in `docs/DATABASE.md`. The file is set by `DATABASE_PATH`: `/data/pm.db` in Docker, and `backend/pm.db` by default when run locally. It is created at startup if missing.
 
 ## Commands
 
