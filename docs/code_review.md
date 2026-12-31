@@ -4,7 +4,7 @@ Date: 2026-12-31. Reviewed at commit `63a2907`: backend, frontend, tests, Docker
 
 ## Status
 
-Actions 1 to 11 and 15 were fixed on 2026-12-31. This covers all high and medium issues, and there were no critical ones. Still open: the color contrast decision in 12, the container user (13), two script items in 14, and dependency updates (16). The findings below describe the code as it was reviewed.
+Actions 1 to 11 and 15 were fixed on 2026-12-31. This covers all high and medium issues, and there were no critical ones. Still open: the color contrast decision in 12, the container user (13), two script items in 14, and the major dependency updates in 16. The findings below describe the code as it was reviewed.
 
 ## Summary
 
@@ -164,7 +164,7 @@ The risk is low because the app is only published to this machine.
 
 `AGENTS.md` asks for the latest versions. Several packages are behind, including Playwright (1.58 to 1.66), Tailwind (4.1 to 4.3), React (19.2 to 19.3) and FastAPI (0.170.6 to 0.170.8). ESLint, TypeScript, jsdom and the Vite React plugin have new major versions.
 
-- [ ] Apply the minor updates and run all tests
+- [x] Apply the minor updates and run all tests
 - [ ] Take the major updates one at a time, checking first that `eslint-config-next` supports the new ESLint and TypeScript
 
 ## Accepted for the MVP
