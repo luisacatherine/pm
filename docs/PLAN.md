@@ -12,6 +12,30 @@ Work through the parts in order. Tick items off as they are completed. A part is
 - One container serves everything at http://localhost:8000.
 - The database lives in a Docker volume so it survives rebuilds.
 
+## Design decisions made during the build
+
+App:
+- Every save sends the whole board. Saves run one at a time, and if two tabs are open the last save wins.
+- Adding, editing, moving or deleting a card saves at once. A column title saves on Enter or when it loses focus.
+- A failed save shows a message with a retry button. An expired session returns to the login form, and the change that revealed it is lost.
+- A dragged card goes to the column or card under the pointer (`pointerWithin`). The demo's `closestCorners` could pick a neighboring column.
+- Cursors and hover outlines show what can be edited, dragged or clicked.
+- The frontend loads `GET /api/board` to find out whether the user is signed in, so it does not call `GET /api/me`. The user chose to keep that route.
+
+Docker:
+- Both build stages use Alpine, because the Debian images had critical vulnerabilities with no fix available. The final image leaves out Node, uv and pip.
+- The image keeps the repo's folder layout, so the backend finds `frontend/out` at the same relative path in both.
+- The app is only published to this machine, on port 8000. The start scripts wait until it responds.
+- An open browser tab keeps running the old frontend after an update, so refresh it.
+
+AI:
+- The backend uses the OpenAI Python SDK pointed at OpenRouter, with Pydantic models defining the answer format.
+- Requests only go to providers that support Structured Outputs (`require_parameters`), and time out after 60 seconds.
+
+Testing:
+- End-to-end tests use the installed Google Chrome and their own temporary container on port 18000, so they never touch the real board. They run one at a time because they share one account.
+- Tests that call the real AI are marked `live` and only run on demand.
+
 ## API
 
 | Route | Purpose | Added in |
@@ -19,7 +43,7 @@ Work through the parts in order. Tick items off as they are completed. A part is
 | `GET /api/health` | Confirms the backend is running | Part 2 |
 | `POST /api/login` | Checks credentials, sets the session cookie | Part 4 |
 | `POST /api/logout` | Clears the session | Part 4 |
-| `GET /api/me` | Returns the signed-in user, or 401 | Part 4 |
+| `GET /api/me` | Returns the signed-in user, or 401. Not used by the frontend | Part 4 |
 | `GET /api/board` | Returns the user's board | Part 6 |
 | `PUT /api/board` | Validates and replaces the user's board | Part 6 |
 | `POST /api/chat` | Sends a message to the AI, returns its reply and the board | Part 9 |
@@ -47,7 +71,8 @@ Success criteria: the user has approved this document.
 
 Tests:
 - [x] pytest: health route returns 200, `/` returns the HTML page
-- [x] Manual: start script, page load, API call, stop script
+- [x] Manual: start script, page load, API call, stop script (on Mac)
+- [ ] Manual: run the scripts on Linux and Windows
 
 Success criteria: one command starts the app, the page at http://localhost:8000 shows a live API response, and one command stops it.
 
@@ -57,7 +82,7 @@ Success criteria: one command starts the app, the page at http://localhost:8000 
 - [x] Add a Node 26 build stage to the Dockerfile and copy the export into the final image
 - [x] Serve the export from FastAPI at `/`, replacing the example page
 - [x] Add card editing (title and details), which the demo lacks
-- [x] Point Playwright at the running container
+- [x] Point Playwright at the app in a container (its own temporary one since Part 7)
 
 Tests:
 - [x] Vitest: rename column; add, edit, cancel edit and delete card; `moveCard` edge cases
@@ -118,11 +143,13 @@ Success criteria: all backend tests pass, and a board change survives a containe
 ## Part 7: Frontend and backend
 
 - [x] Load the board from the API after sign in
-- [x] Save after each add, edit, move and delete, and when a column title loses focus
+- [x] Save after each add, edit, move and delete, and when a column title loses focus or Enter is pressed
 - [x] Update the UI immediately, and show an error if a save fails
 - [x] Send saves one at a time so an older save cannot overwrite a newer one
 - [x] Return to the login form if the API responds with 401
 - [x] Remove the hardcoded board from the frontend
+- [x] Fix cards dropping into the wrong column
+- [x] Show with cursors and outlines what can be edited or dragged
 
 Tests:
 - [x] Vitest with a mocked API: load, each kind of save, failed save, 401
@@ -132,13 +159,15 @@ Success criteria: the board is persistent, including across a container rebuild.
 
 ## Part 8: AI connectivity
 
-- [ ] Add an OpenRouter client using `OPENROUTER_API_KEY` and `openai/gpt-oss-120b`
+Status: in progress. The live checks are blocked because the OpenRouter key has a $0.00 spending limit, so no real AI answer has been received yet.
+
+- [x] Add an OpenRouter client using `OPENROUTER_API_KEY` and `openai/gpt-oss-120b`
 - [ ] Ask "What is 2+2?" and confirm the answer
 - [ ] Confirm the model returns valid Structured Outputs through OpenRouter, using a small schema. Parts 9 and 10 depend on this
 - [ ] If results depend on the OpenRouter provider, record which providers work and restrict requests to them
 
 Tests:
-- [ ] pytest: request format, with OpenRouter mocked
+- [x] pytest: request format, with OpenRouter mocked
 - [ ] pytest, marked live and run on demand: 2+2 and the structured response
 
 Success criteria: both live tests pass repeatedly from inside the container.

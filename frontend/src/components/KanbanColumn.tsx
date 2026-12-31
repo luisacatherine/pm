@@ -47,6 +47,11 @@ export const KanbanColumn = ({
             value={column.title}
             onChange={(event) => onRename(column.id, event.target.value)}
             onBlur={onRenameEnd}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.currentTarget.blur();
+              }
+            }}
             className="-mx-2 mt-2 w-[calc(100%+1rem)] cursor-text rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-lg font-semibold text-[var(--navy-dark)] outline-none transition hover:border-[var(--gray-text)] hover:bg-[var(--surface)] focus:border-[var(--primary-blue)] focus:bg-white"
             title="Click to rename"
             aria-label="Column title"

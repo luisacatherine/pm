@@ -79,3 +79,12 @@ test("shows an unsaved change and recovers when retried", async ({ page }) => {
   await expectBoardVisible(page);
   await expect(page.getByTestId("card-card-1")).toHaveCount(0);
 });
+
+test("keeps a column title saved with Enter", async ({ page }) => {
+  const title = page.getByTestId("column-col-backlog").getByLabel("Column title");
+  await title.fill("Ideas");
+  await andSave(page, () => title.press("Enter"));
+
+  await page.reload();
+  await expect(title).toHaveValue("Ideas");
+});

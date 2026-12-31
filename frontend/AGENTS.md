@@ -32,7 +32,7 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 
 ## Saving
 
-- Every change updates the screen at once, then saves the whole board. Column titles are saved when they lose focus
+- Every change updates the screen at once, then saves the whole board. Column titles are saved on Enter or when they lose focus
 - Saves run one at a time, so an older board never overwrites a newer one
 - A failed save shows a message with a retry button. A 401 returns to the login form
 

@@ -161,6 +161,16 @@ describe("saving", () => {
     expect(savedBoards()[0].columns[0].title).toBe("Backlog items");
   });
 
+  it("saves a renamed column once when Enter is pressed", async () => {
+    renderBoard();
+    const input = within(getFirstColumn()).getByLabelText("Column title");
+    await userEvent.type(input, " items{Enter}");
+
+    expect(input).not.toHaveFocus();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(savedBoards()[0].columns[0].title).toBe("Backlog items");
+  });
+
   it("saves an added card", async () => {
     renderBoard();
     const column = getFirstColumn();
