@@ -15,7 +15,7 @@ export default defineConfig({
   // A separate container with no volume, so tests never touch the real board.
   webServer: {
     command:
-      "docker build -q -t pm-e2e .. && exec docker run --rm --name pm-e2e -p 127.0.0.1:18000:8000 pm-e2e",
+      "docker build -q -t pm-e2e .. && exec docker run --rm --name pm-e2e -e OPENROUTER_API_KEY=unused -p 127.0.0.1:18000:8000 pm-e2e",
     url: "http://localhost:18000/api/health",
     timeout: 300_000,
     gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },

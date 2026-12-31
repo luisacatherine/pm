@@ -131,7 +131,7 @@ describe("KanbanBoard", () => {
     expect(within(column).getByLabelText("Card title")).toHaveValue("");
   });
 
-  it("adds placeholder text to a card without details", async () => {
+  it("shows but does not save placeholder text for a card without details", async () => {
     renderBoard();
     const column = getFirstColumn();
     await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
@@ -140,6 +140,8 @@ describe("KanbanBoard", () => {
 
     expect(within(column).getByText("Title only")).toBeInTheDocument();
     expect(within(column).getByText("No details yet.")).toBeInTheDocument();
+    const [board] = savedBoards();
+    expect(board.cards[board.columns[0].cardIds[2]].details).toBe("");
   });
 });
 
@@ -176,6 +178,15 @@ describe("saving", () => {
     renderBoard();
     await userEvent.click(within(getFirstColumn()).getByLabelText("Column title"));
     await userEvent.tab();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("restores a column title that is left blank", async () => {
+    renderBoard();
+    const input = within(getFirstColumn()).getByLabelText("Column title");
+    await userEvent.clear(input);
+    await userEvent.type(input, "  {Enter}");
+    expect(input).toHaveValue("Backlog");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -426,7 +437,8 @@ describe("chat", () => {
     await deleteCard("Align roadmap themes");
     await sendMessage("Hi");
 
-    await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(2));
+    expect(await screen.findByText(/^Save your changes to the board/)).toBeInTheDocument();
+    expect(screen.queryByText(/^The AI could not/)).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("card-card-1")).not.toBeInTheDocument();
   });

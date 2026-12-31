@@ -26,7 +26,7 @@
           "type": "object",
           "properties": {
             "id": { "type": "string" },
-            "title": { "type": "string" },
+            "title": { "type": "string", "pattern": "\\S" },
             "cardIds": { "type": "array", "items": { "type": "string" } }
           },
           "required": ["id", "title", "cardIds"],
@@ -39,7 +39,7 @@
           "type": "object",
           "properties": {
             "id": { "type": "string" },
-            "title": { "type": "string", "minLength": 1 },
+            "title": { "type": "string", "pattern": "\\S" },
             "details": { "type": "string" }
           },
           "required": ["id", "title", "details"],

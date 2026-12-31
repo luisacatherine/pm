@@ -19,14 +19,19 @@ def ask[T: BaseModel](
         timeout=45,
         max_retries=1,
     )
-    completion = client.chat.completions.parse(
-        model=MODEL,
-        messages=messages,
-        response_format=response_format,
-        # Only use providers that support Structured Outputs.
-        extra_body={"provider": {"require_parameters": True}},
-    )
-    answer = completion.choices[0].message.parsed
+    try:
+        completion = client.chat.completions.parse(
+            model=MODEL,
+            messages=messages,
+            response_format=response_format,
+            # Only use providers that support Structured Outputs.
+            extra_body={"provider": {"require_parameters": True}},
+        )
+        answer = completion.choices[0].message.parsed
+    except (TypeError, IndexError) as error:
+        # OpenRouter can report a provider's failure as a success without choices,
+        # which the SDK does not handle.
+        raise ValueError("The AI did not return an answer") from error
     if answer is None:
         raise ValueError("The AI did not return a structured answer")
     return answer

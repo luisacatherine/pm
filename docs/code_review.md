@@ -4,7 +4,7 @@ Date: 2026-12-31. Reviewed at commit `63a2907`: backend, frontend, tests, Docker
 
 ## Status
 
-Actions 1 to 7 (high and medium) were fixed on 2026-12-31, each with a test. There were no critical issues. Actions 8 to 16 (low) are still open. The findings below describe the code as it was reviewed.
+Actions 1 to 11 were fixed on 2026-12-31, with tests. This covers all high and medium issues, and there were no critical ones. Actions 12 to 16 (low) are still open, apart from one item in 14. The findings below describe the code as it was reviewed.
 
 ## Summary
 
@@ -99,8 +99,8 @@ If a card is open for editing when the AI changes it, the form keeps the old tex
 
 An AI response with no `choices`, or a missing `OPENROUTER_API_KEY`, raises an error the chat route does not catch. The board is unharmed and the user sees the usual message, so the effect is small.
 
-- [ ] Raise `ValueError` in `ask` when there are no choices
-- [ ] Read the API key at startup, so a missing key is obvious at once. The end-to-end container runs without a key and would need a dummy one
+- [x] Raise `ValueError` in `ask` when there are no choices
+- [x] Check the API key at startup, so a missing key is obvious at once. The end-to-end container runs without a key and would need a dummy one
 
 ### 9. Blank titles are accepted
 
@@ -108,8 +108,8 @@ An AI response with no `choices`, or a missing `OPENROUTER_API_KEY`, raises an e
 
 The AI can create a card titled with only spaces, and a column can be renamed to nothing, leaving no visible name.
 
-- [ ] Strip whitespace and require at least one character for card and column titles in the backend. Check that existing saved boards have no blank titles first, or they will fail to load
-- [ ] Restore the previous column title if it is left blank
+- [x] Strip whitespace and require at least one character for card and column titles in the backend. Check that existing saved boards have no blank titles first, or they will fail to load
+- [x] Restore the previous column title if it is left blank
 
 ### 10. "No details yet." is saved as real text
 
@@ -117,8 +117,8 @@ The AI can create a card titled with only spaces, and a column can be renamed to
 
 The placeholder is stored in the database, appears in the edit form and is sent to the AI.
 
-- [ ] Save an empty string and show the placeholder only when displaying the card
-- [ ] Update the existing unit test
+- [x] Save an empty string and show the placeholder only when displaying the card
+- [x] Update the existing unit test
 
 ### 11. An unsaved board is reported as an AI failure
 
@@ -126,7 +126,7 @@ The placeholder is stored in the database, appears in the edit form and is sent 
 
 A chat message sent while changes are unsaved never reaches the AI, but the chat says the AI may be busy.
 
-- [ ] Show a different message, such as "Save your changes before sending a message."
+- [x] Show a different message, such as "Save your changes before sending a message."
 
 ### 12. Other accessibility problems
 
@@ -149,7 +149,7 @@ The risk is low because the app is only published to this machine.
 
 `scripts/start.sh`, `scripts/start.ps1`. From reading.
 
-- [ ] If the app never responds, `start.sh` exits with only a curl error. Suggest `docker logs pm`, as `start.ps1` does
+- [x] If the app never responds, `start.sh` exits with only a curl error. Suggest `docker logs pm`, as `start.ps1` does
 - [ ] Both scripts remove the running container before finding out that `.env` is missing. Check for it first
 - [ ] Test the scripts on Linux and Windows, still open from Part 2
 

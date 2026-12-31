@@ -40,6 +40,17 @@ def test_saves_every_kind_of_change(signed_in):
     assert signed_in.get("/api/board").json() == board
 
 
+def test_trims_titles(signed_in):
+    board = signed_in.get("/api/board").json()
+    board["columns"][0]["title"] = " Ideas "
+    board["cards"]["card-1"]["title"] = " Edited "
+    signed_in.put("/api/board", json=board)
+
+    saved = signed_in.get("/api/board").json()
+    assert saved["columns"][0]["title"] == "Ideas"
+    assert saved["cards"]["card-1"]["title"] == "Edited"
+
+
 def test_change_survives_restart(signed_in):
     board = signed_in.get("/api/board").json()
     board["columns"][0]["title"] = "Ideas"
@@ -66,7 +77,11 @@ def mismatch_card_id(board):
 
 
 def blank_card_title(board):
-    board["cards"]["card-1"]["title"] = ""
+    board["cards"]["card-1"]["title"] = " "
+
+
+def blank_column_title(board):
+    board["columns"][0]["title"] = " "
 
 
 def remove_column(board):
@@ -94,6 +109,7 @@ def add_unknown_field(board):
         place_card_twice,
         mismatch_card_id,
         blank_card_title,
+        blank_column_title,
         remove_column,
         add_column,
         reorder_columns,

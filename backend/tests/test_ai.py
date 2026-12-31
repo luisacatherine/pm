@@ -39,6 +39,16 @@ def test_rejects_empty_answer(openrouter):
         ai.ask(QUESTION, Answer)
 
 
+@pytest.mark.parametrize(
+    "response",
+    [{"error": {"message": "Provider failed", "code": 502}}, {"choices": []}],
+)
+def test_rejects_response_without_choices(openrouter, response):
+    openrouter.response = response
+    with pytest.raises(ValueError, match="did not return an answer"):
+        ai.ask(QUESTION, Answer)
+
+
 def test_retries_once_when_overloaded(openrouter):
     openrouter.status = 429
     openrouter.response = {"error": {"message": "Busy", "code": 429}}

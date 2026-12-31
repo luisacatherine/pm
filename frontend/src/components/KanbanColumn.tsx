@@ -52,6 +52,10 @@ export const KanbanColumn = ({
               titleOnFocus.current = column.title;
             }}
             onBlur={() => {
+              if (!column.title.trim()) {
+                onRename(column.id, titleOnFocus.current);
+                return;
+              }
               // Saving an unchanged board could overwrite changes from another tab.
               if (column.title !== titleOnFocus.current) {
                 onRenameEnd();

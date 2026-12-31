@@ -34,4 +34,4 @@ Run from `backend/`:
 
 - `uv run pytest`: run the tests, without calling the real AI
 - `uv run --env-file ../.env pytest -m live`: run the tests that call OpenRouter. The free model is sometimes overloaded (429), so retry after a minute
-- `uv run uvicorn app.main:app --reload`: run without Docker at http://localhost:8000
+- `uv run --env-file ../.env uvicorn app.main:app --reload`: run without Docker at http://localhost:8000. The app does not start without `OPENROUTER_API_KEY`

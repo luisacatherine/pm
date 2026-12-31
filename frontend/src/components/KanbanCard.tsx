@@ -68,7 +68,7 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
             {card.title}
           </h4>
           <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm leading-6 text-[var(--gray-text)]">
-            {card.details}
+            {card.details || "No details yet."}
           </p>
           <div className="mt-2 flex justify-end gap-1">
             <button

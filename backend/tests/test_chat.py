@@ -156,6 +156,7 @@ def test_applies_several_operations_in_order(chat):
     [
         create(column_id="missing"),
         create(title=""),
+        create(title="  "),
         create(position=-1),
         edit(card_id="missing"),
         edit(title=""),

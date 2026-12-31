@@ -3,15 +3,23 @@ import clsx from "clsx";
 import type { ChatMessage } from "@/lib/api";
 
 type ChatSidebarProps = {
-  /** Returns the reply, or null if the message failed. */
-  onSend: (message: string, history: ChatMessage[]) => Promise<string | null>;
+  onSend: (
+    message: string,
+    history: ChatMessage[]
+  ) => Promise<{ reply: string } | keyof typeof errors>;
+};
+
+const errors = {
+  unsaved: "Save your changes to the board before sending a message.",
+  failed:
+    "The AI could not complete the request. It may be busy, so please try again shortly.",
 };
 
 export const ChatSidebar = ({ onSend }: ChatSidebarProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<keyof typeof errors | null>(null);
   const log = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,18 +36,18 @@ export const ChatSidebar = ({ onSend }: ChatSidebarProps) => {
     }
     setPending(message);
     setInput("");
-    setFailed(false);
+    setError(null);
 
-    const reply = await onSend(message, messages);
-    if (reply === null) {
+    const result = await onSend(message, messages);
+    if (typeof result === "string") {
       // Put the message back so it can be sent again.
       setInput(message);
-      setFailed(true);
+      setError(result);
     } else {
       setMessages([
         ...messages,
         { role: "user", content: message },
-        { role: "assistant", content: reply },
+        { role: "assistant", content: result.reply },
       ]);
     }
     setPending(null);
@@ -89,10 +97,9 @@ export const ChatSidebar = ({ onSend }: ChatSidebarProps) => {
         )}
       </div>
 
-      {failed && (
+      {error && (
         <p role="alert" className="mt-3 text-sm font-semibold text-red-700">
-          The AI could not complete the request. It may be busy, so please try
-          again shortly.
+          {errors[error]}
         </p>
       )}
 

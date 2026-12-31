@@ -1,4 +1,5 @@
 import json
+import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
@@ -7,6 +8,9 @@ from fastapi.testclient import TestClient
 
 from app import ai, database
 from app.main import app
+
+# The app needs a key to start. Live tests provide a real one.
+os.environ.setdefault("OPENROUTER_API_KEY", "test-key")
 
 CREDENTIALS = {"username": "user", "password": "password"}
 

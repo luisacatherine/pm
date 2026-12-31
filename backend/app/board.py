@@ -1,13 +1,15 @@
 from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
+
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Card(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
-    title: Annotated[str, Field(min_length=1)]
+    title: Title
     details: str
 
 
@@ -15,7 +17,7 @@ class Column(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
-    title: str
+    title: Title
     cardIds: list[str]
 
 

@@ -39,7 +39,7 @@ There is no password column. The MVP has one hardcoded account, checked in the b
 }
 ```
 
-The order of `columns` and `cardIds` is the order shown on screen.
+The order of `columns` and `cardIds` is the order shown on screen. Titles cannot be blank, and spaces around them are removed.
 
 JSON Schema cannot express every rule, so the backend also checks these before saving:
 

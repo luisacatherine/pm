@@ -19,6 +19,7 @@ App:
 - Adding, editing, moving or deleting a card saves at once. A changed column title saves on Enter or when it loses focus. An unchanged one does not save, so clicking it cannot overwrite changes from another tab.
 - A failed save shows a message with a retry button. An expired session returns to the login form, and the change that revealed it is lost.
 - Logging out saves any failed changes first, and stays on the board if they still cannot be saved.
+- A column title left blank goes back to what it was.
 - If the AI changes a card that is open for editing, the form restarts with the new text.
 - Cards can also be moved with the keyboard: space to pick up and drop, left and right for the next column, up and down for the next card. dnd-kit's own key handling skipped empty columns, so the board has its own.
 - A dragged card goes to the column or card under the pointer (`pointerWithin`). The demo's `closestCorners` could pick a neighboring column.
@@ -33,6 +34,7 @@ Docker:
 
 AI:
 - The backend uses the OpenAI Python SDK pointed at OpenRouter, with Pydantic models defining the answer format.
+- The app does not start without `OPENROUTER_API_KEY`.
 - Requests only go to providers that support Structured Outputs (`require_parameters`), and time out after 45 seconds. A request is retried once, so the board is locked for about 90 seconds at most.
 - The AI returns a list of operations, not a whole board. This enforces its limits and keeps the user's other edits.
 - An operation gives a position in the column, or null for the bottom. An edit uses null for a field that stays the same.

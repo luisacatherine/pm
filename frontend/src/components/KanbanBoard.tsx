@@ -109,18 +109,18 @@ export const KanbanBoard = ({
     // The AI works on the saved board, so unsaved changes would be lost.
     const result = (await saveQueue.current)
       ? await sendChat(message, history)
-      : "failed";
+      : "unsaved";
     setIsLocked(false);
 
     if (result === "signed-out") {
       onSessionExpired();
-      return null;
+      return "failed";
     }
-    if (result === "failed") {
-      return null;
+    if (typeof result === "string") {
+      return result;
     }
     setBoard(result.board);
-    return result.reply;
+    return result;
   };
 
   const handleLogout = async () => {
@@ -169,7 +169,7 @@ export const KanbanBoard = ({
     updateBoard({
       cards: {
         ...board.cards,
-        [id]: { id, title, details: details || "No details yet." },
+        [id]: { id, title, details },
       },
       columns: board.columns.map((column) =>
         column.id === columnId
