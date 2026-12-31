@@ -1,6 +1,6 @@
 import os
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -72,3 +72,21 @@ def save_board(username: str, board: Board) -> None:
             "WHERE user_id = (SELECT id FROM users WHERE username = ?)",
             (board.model_dump_json(), username),
         )
+
+
+def update_board(username: str, change: Callable[[Board], Board]) -> Board:
+    """Read, change and save the latest board in one transaction."""
+    with connect() as connection:
+        # Take the write lock before reading, so no other save can slip in between.
+        connection.execute("BEGIN IMMEDIATE")
+        board_id, data = connection.execute(
+            "SELECT boards.id, data FROM boards JOIN users ON users.id = user_id "
+            "WHERE username = ?",
+            (username,),
+        ).fetchone()
+        board = change(Board.model_validate_json(data))
+        connection.execute(
+            "UPDATE boards SET data = ? WHERE id = ?",
+            (board.model_dump_json(), board_id),
+        )
+    return board

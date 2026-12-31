@@ -1,7 +1,11 @@
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app import database
+from app import ai, database
 from app.main import app
 
 CREDENTIALS = {"username": "user", "password": "password"}
@@ -24,3 +28,43 @@ def client():
 def signed_in(client):
     client.post("/api/login", json=CREDENTIALS)
     return client
+
+
+@pytest.fixture
+def openrouter(monkeypatch):
+    """A local stand-in for OpenRouter that records requests."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            server.before_answer()
+            body = self.rfile.read(int(self.headers["Content-Length"]))
+            server.requests.append((self.path, self.headers, json.loads(body)))
+            self.send_response(server.status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(server.response).encode())
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    server.requests = []
+    server.status = 200
+    server.before_answer = lambda: None
+    monkeypatch.setattr(ai, "BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
+    yield server
+    server.shutdown()
+    server.server_close()
+
+
+def completion(content):
+    message = {"role": "assistant", "content": content}
+    return {
+        "id": "1",
+        "object": "chat.completion",
+        "created": 0,
+        "model": ai.MODEL,
+        "choices": [{"index": 0, "finish_reason": "stop", "message": message}],
+    }

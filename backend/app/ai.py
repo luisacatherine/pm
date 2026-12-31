@@ -1,0 +1,28 @@
+import os
+
+from openai import OpenAI
+from openai.types.chat import ChatCompletionMessageParam
+from pydantic import BaseModel
+
+BASE_URL = "https://openrouter.ai/api/v1"
+MODEL = "z-ai/glm-5.3:free"
+
+
+def ask[T: BaseModel](
+    messages: list[ChatCompletionMessageParam], response_format: type[T]
+) -> T:
+    """Send messages to the AI and return its answer as the given model."""
+    client = OpenAI(
+        base_url=BASE_URL, api_key=os.environ["OPENROUTER_API_KEY"], timeout=60
+    )
+    completion = client.chat.completions.parse(
+        model=MODEL,
+        messages=messages,
+        response_format=response_format,
+        # Only use providers that support Structured Outputs.
+        extra_body={"provider": {"require_parameters": True}},
+    )
+    answer = completion.choices[0].message.parsed
+    if answer is None:
+        raise ValueError("The AI did not return a structured answer")
+    return answer

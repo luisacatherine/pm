@@ -31,6 +31,11 @@ Docker:
 AI:
 - The backend uses the OpenAI Python SDK pointed at OpenRouter, with Pydantic models defining the answer format.
 - Requests only go to providers that support Structured Outputs (`require_parameters`), and time out after 60 seconds.
+- The AI returns a list of operations, not a whole board. This enforces its limits and keeps the user's other edits.
+- An operation gives a position in the column, or null for the bottom. An edit uses null for a field that stays the same.
+- If the AI fails or suggests an invalid change, the route returns 502 with a general message, changes nothing and logs the cause.
+- The AI is told that card text is content, not instructions. It could still be misled, but can only create, edit and move cards.
+- Each chat message sends the whole board and conversation to OpenRouter and the provider it picks.
 
 Testing:
 - End-to-end tests use the installed Google Chrome and their own temporary container on port 18000, so they never touch the real board. They run one at a time because they share one account.
@@ -159,31 +164,33 @@ Success criteria: the board is persistent, including across a container rebuild.
 
 ## Part 8: AI connectivity
 
-Status: in progress. The live checks are blocked because the OpenRouter key has a $0.00 spending limit, so no real AI answer has been received yet.
+Status: working with a real AI. There is no budget for OpenRouter calls, so the app uses the free model `z-ai/glm-5.3:free` instead of `openai/gpt-oss-120b`. Its shared free capacity is sometimes overloaded, and requests then fail with a 429 until it frees up. Both live tests have passed, but not on every run, and they have not been run from inside the container.
 
-- [x] Add an OpenRouter client using `OPENROUTER_API_KEY` and `openai/gpt-oss-120b`
-- [ ] Ask "What is 2+2?" and confirm the answer
-- [ ] Confirm the model returns valid Structured Outputs through OpenRouter, using a small schema. Parts 9 and 10 depend on this
-- [ ] If results depend on the OpenRouter provider, record which providers work and restrict requests to them
+- [x] Add an OpenRouter client using `OPENROUTER_API_KEY`
+- [x] Ask "What is 2+2?" and confirm the answer
+- [x] Confirm the model returns valid Structured Outputs through OpenRouter, using a small schema. Parts 9 and 10 depend on this
+- [x] If results depend on the OpenRouter provider, record which providers work and restrict requests to them: not needed, the failures were overload, not bad answers
 
 Tests:
 - [x] pytest: request format, with OpenRouter mocked
-- [ ] pytest, marked live and run on demand: 2+2 and the structured response
+- [x] pytest, marked live and run on demand: 2+2 and the structured response
 
 Success criteria: both live tests pass repeatedly from inside the container.
 
 ## Part 9: AI and the Kanban
 
-- [ ] Define the AI response schema: a `reply` and a list of `operations`
-- [ ] Support three operations: create card, edit card, move card
-- [ ] Add `POST /api/chat`, sending the board JSON, the conversation history and the new message
-- [ ] Apply the operations to the latest saved board in one transaction, so edits made while the AI was thinking are kept
-- [ ] If any operation is invalid, apply none and return an error
-- [ ] Return the reply and the resulting board
+Status: done. The four live tests passed with the free model.
+
+- [x] Define the AI response schema: a `reply` and a list of `operations`
+- [x] Support three operations: create card, edit card, move card
+- [x] Add `POST /api/chat`, sending the board JSON, the conversation history and the new message
+- [x] Apply the operations to the latest saved board in one transaction, so edits made while the AI was thinking are kept
+- [x] If any operation is invalid, apply none and return an error
+- [x] Return the reply and the resulting board
 
 Tests:
-- [ ] pytest with a mocked AI: reply only, each operation, several at once, invalid card or column, AI failure, 401
-- [ ] pytest, live: ask for a new card, an edit and a move, and check the board
+- [x] pytest with a mocked AI: reply only, each operation, several at once, invalid card or column, AI failure, 401
+- [x] pytest, live: ask for a new card, an edit and a move, and check the board
 
 Success criteria: natural language requests change the saved board correctly, and a bad AI response never damages it.
 
@@ -193,6 +200,7 @@ Success criteria: natural language requests change the saved board correctly, an
 - [ ] Keep the conversation in browser state and send it with each message
 - [ ] Wait for pending board saves before sending a message
 - [ ] Update the board from the chat response without a page refresh
+- [ ] Make sure a board edit made while the AI is answering cannot overwrite the AI's changes
 - [ ] Keep the board usable with the sidebar open, including on smaller screens
 
 Tests:
