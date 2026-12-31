@@ -84,4 +84,29 @@ describe("KanbanBoard", () => {
 
     expect(titleInput).toBeInTheDocument();
   });
+
+  it("discards a new card when cancelled", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    await userEvent.type(within(column).getByLabelText("Card title"), "Unwanted");
+    await userEvent.click(within(column).getByRole("button", { name: "Cancel" }));
+
+    expect(within(column).queryByText("Unwanted")).not.toBeInTheDocument();
+    expect(within(column).getAllByTestId(/^card-/)).toHaveLength(2);
+
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    expect(within(column).getByLabelText("Card title")).toHaveValue("");
+  });
+
+  it("adds placeholder text to a card without details", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    await userEvent.click(within(column).getByRole("button", { name: /add a card/i }));
+    await userEvent.type(within(column).getByLabelText("Card title"), "Title only");
+    await userEvent.click(within(column).getByRole("button", { name: "Add card" }));
+
+    expect(within(column).getByText("Title only")).toBeInTheDocument();
+    expect(within(column).getByText("No details yet.")).toBeInTheDocument();
+  });
 });

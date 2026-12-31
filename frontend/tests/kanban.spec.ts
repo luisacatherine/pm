@@ -64,3 +64,25 @@ test("renames a column", async ({ page }) => {
   await title.fill("Ideas");
   await expect(title).toHaveValue("Ideas");
 });
+
+test("reorders cards within a column", async ({ page }) => {
+  await page.goto("/");
+  const cards = page
+    .getByTestId("column-col-backlog")
+    .locator('[data-testid^="card-"]');
+  await expect(cards.first()).toHaveAttribute("data-testid", "card-card-1");
+
+  const from = await cards.nth(0).boundingBox();
+  const to = await cards.nth(1).boundingBox();
+  if (!from || !to) {
+    throw new Error("Unable to resolve drag coordinates.");
+  }
+
+  await page.mouse.move(from.x + from.width / 2, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  await page.mouse.up();
+
+  await expect(cards.nth(0)).toHaveAttribute("data-testid", "card-card-2");
+  await expect(cards.nth(1)).toHaveAttribute("data-testid", "card-card-1");
+});
