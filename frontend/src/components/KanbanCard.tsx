@@ -85,7 +85,7 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
               className={actionClassName}
               aria-label={`Delete ${card.title}`}
             >
-              Remove
+              Delete
             </button>
           </div>
         </>

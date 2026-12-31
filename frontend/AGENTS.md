@@ -1,6 +1,6 @@
 # Frontend
 
-A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It is built as a static export and served by the FastAPI backend. Sign in and the board use the backend API, so changes persist.
+The Kanban board app, in Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It is built as a static export and served by the FastAPI backend. Sign in and the board use the backend API, so changes persist.
 
 ## Structure
 
@@ -13,7 +13,7 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 - `src/components/LoginForm.tsx`: username and password form
 - `src/components/KanbanBoard.tsx`: component that owns all board state and drag and drop handling
 - `src/components/KanbanColumn.tsx`: drop target with an editable title, its cards and the new card form
-- `src/components/KanbanCard.tsx`: draggable card with edit and remove buttons; editing happens in place
+- `src/components/KanbanCard.tsx`: draggable card with edit and delete buttons; editing happens in place
 - `src/components/KanbanCardPreview.tsx`: card shown under the pointer while dragging
 - `src/components/CardForm.tsx`: title and details form shared by adding and editing
 - `src/components/NewCardForm.tsx`: button that expands into the form for adding a card

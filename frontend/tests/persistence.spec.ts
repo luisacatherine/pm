@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { andSave, expectBoardVisible, resetBoard, signIn } from "./helpers";
+import { andSave, expectBoardVisible, logOut, resetBoard, signIn } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await signIn(page);
@@ -55,7 +55,7 @@ test("keeps every kind of change after a refresh and a new sign in", async ({ pa
   await page.reload();
   await expectChanges(page);
 
-  await page.getByRole("button", { name: "Log out" }).click();
+  await logOut(page);
   await signIn(page);
   await expectChanges(page);
 });
@@ -101,7 +101,7 @@ test("keeps a card added in another tab when a title is only clicked", async ({ 
   await title.click();
   await title.blur();
   // Logging out waits for any save to finish.
-  await page.getByRole("button", { name: "Log out" }).click();
+  await logOut(page);
   await signIn(page);
   await expect(page.getByText("From another tab")).toBeVisible();
 });

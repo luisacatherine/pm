@@ -16,6 +16,12 @@ export const signIn = async (page: Page, password = "password") => {
   await page.getByRole("button", { name: "Sign in" }).click();
 };
 
+/** Waits for the login form, because leaving the page sooner cancels the log out. */
+export const logOut = async (page: Page) => {
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page.getByLabel("Username")).toBeVisible();
+};
+
 /** Restores the demo board. The page must be signed in. */
 export const resetBoard = async (page: Page) => {
   await expectBoardVisible(page);

@@ -42,7 +42,7 @@ export const KanbanColumn = ({
           <div className="flex items-center gap-3">
             <div className="h-2 w-10 rounded-full bg-[var(--accent-yellow)]" />
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
-              {cards.length} cards
+              {cards.length} {cards.length === 1 ? "card" : "cards"}
             </span>
           </div>
           <input
@@ -68,7 +68,7 @@ export const KanbanColumn = ({
             }}
             className="-mx-2 mt-2 w-[calc(100%+1rem)] cursor-text rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-lg font-semibold text-[var(--navy-dark)] outline-none transition hover:border-[var(--gray-text)] hover:bg-[var(--surface)] focus:border-[var(--primary-blue)] focus:bg-white"
             title="Click to rename"
-            aria-label="Column title"
+            aria-label={`Column title: ${column.title}`}
           />
         </div>
       </div>

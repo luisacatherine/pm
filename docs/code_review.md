@@ -4,7 +4,7 @@ Date: 2026-12-31. Reviewed at commit `63a2907`: backend, frontend, tests, Docker
 
 ## Status
 
-Actions 1 to 11 were fixed on 2026-12-31, with tests. This covers all high and medium issues, and there were no critical ones. Actions 12 to 16 (low) are still open, apart from one item in 14. The findings below describe the code as it was reviewed.
+Actions 1 to 11 and 15 were fixed on 2026-12-31. This covers all high and medium issues, and there were no critical ones. Still open: the color contrast decision in 12, the container user (13), two script items in 14, and dependency updates (16). The findings below describe the code as it was reviewed.
 
 ## Summary
 
@@ -132,10 +132,10 @@ A chat message sent while changes are unsaved never reaches the AI, but the chat
 
 From reading, with contrast ratios calculated.
 
-- [ ] All five title inputs are labelled "Column title". Include the column's name
-- [ ] The button says "Remove" but its accessible name is "Delete". Use one word
+- [x] All five title inputs are labelled "Column title". Include the column's name
+- [x] The button says "Remove" but its accessible name is "Delete". Use one word
 - [ ] Gray text (`#888888`) has 3.5:1 contrast on white and blue (`#209dd7`) has 3.1:1, below the 4.5:1 WCAG AA minimum for small text. These are the project's chosen colors, so this is a decision for the owner
-- [ ] Columns with one card say "1 cards"
+- [x] Columns with one card say "1 cards"
 
 ### 13. The container runs as root
 
@@ -155,10 +155,10 @@ The risk is low because the app is only published to this machine.
 
 ### 15. Leftover files and outdated text
 
-- [ ] Delete the five unused SVGs in `frontend/public/`
-- [ ] Delete `frontend/README.md`, or correct it. It suggests `npm run dev`, where sign in does not work
-- [ ] Remove `@vitest/coverage-v8` and the coverage settings if coverage is not used. No script runs it
-- [ ] `frontend/AGENTS.md` still calls the app a demo
+- [x] Delete the five unused SVGs in `frontend/public/`
+- [x] Delete `frontend/README.md`. It suggests `npm run dev`, where sign in does not work
+- [x] Remove `@vitest/coverage-v8` and the coverage settings if coverage is not used. No script runs it
+- [x] `frontend/AGENTS.md` still calls the app a demo
 
 ### 16. Dependency updates
 

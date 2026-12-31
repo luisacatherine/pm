@@ -42,10 +42,18 @@ describe("KanbanBoard", () => {
     expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
   });
 
+  it("labels each column title and counts its cards", () => {
+    renderBoard();
+    expect(screen.getByLabelText("Column title: Backlog")).toHaveValue("Backlog");
+    expect(screen.getByLabelText("Column title: Done")).toHaveValue("Done");
+    expect(within(getFirstColumn()).getByText("2 cards")).toBeInTheDocument();
+    expect(screen.getAllByText("1 card")).toHaveLength(2);
+  });
+
   it("renames a column", async () => {
     renderBoard();
     const column = getFirstColumn();
-    const input = within(column).getByLabelText("Column title");
+    const input = within(column).getByLabelText(/^Column title/);
     await userEvent.clear(input);
     await userEvent.type(input, "New Name");
     expect(input).toHaveValue("New Name");
@@ -153,7 +161,7 @@ describe("saving", () => {
 
   it("saves a renamed column once, when it loses focus", async () => {
     renderBoard();
-    const input = within(getFirstColumn()).getByLabelText("Column title");
+    const input = within(getFirstColumn()).getByLabelText(/^Column title/);
     await userEvent.type(input, " items");
     expect(fetchMock).not.toHaveBeenCalled();
 
@@ -166,7 +174,7 @@ describe("saving", () => {
 
   it("saves a renamed column once when Enter is pressed", async () => {
     renderBoard();
-    const input = within(getFirstColumn()).getByLabelText("Column title");
+    const input = within(getFirstColumn()).getByLabelText(/^Column title/);
     await userEvent.type(input, " items{Enter}");
 
     expect(input).not.toHaveFocus();
@@ -176,14 +184,14 @@ describe("saving", () => {
 
   it("does not save a column title that did not change", async () => {
     renderBoard();
-    await userEvent.click(within(getFirstColumn()).getByLabelText("Column title"));
+    await userEvent.click(within(getFirstColumn()).getByLabelText(/^Column title/));
     await userEvent.tab();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("restores a column title that is left blank", async () => {
     renderBoard();
-    const input = within(getFirstColumn()).getByLabelText("Column title");
+    const input = within(getFirstColumn()).getByLabelText(/^Column title/);
     await userEvent.clear(input);
     await userEvent.type(input, "  {Enter}");
     expect(input).toHaveValue("Backlog");
