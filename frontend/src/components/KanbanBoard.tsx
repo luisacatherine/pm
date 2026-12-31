@@ -2,12 +2,15 @@ import { useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   pointerWithin,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
+  type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import clsx from "clsx";
 import { ChatSidebar } from "@/components/ChatSidebar";
@@ -18,9 +21,20 @@ import { createId, moveCard, type BoardData } from "@/lib/kanban";
 
 type KanbanBoardProps = {
   initialBoard: BoardData;
-  onLogout: () => void;
+  /** Returns whether it worked. */
+  onLogout: () => Promise<boolean>;
   onSessionExpired: () => void;
 };
+
+// A keyboard drag has no pointer, so it uses a point just inside the card's corner.
+const detectCollisions: CollisionDetection = (args) =>
+  pointerWithin({
+    ...args,
+    pointerCoordinates: args.pointerCoordinates ?? {
+      x: args.collisionRect.left + 8,
+      y: args.collisionRect.top + 8,
+    },
+  });
 
 export const KanbanBoard = ({
   initialBoard,
@@ -36,10 +50,40 @@ export const KanbanBoard = ({
   // The board is locked while the AI answers, because saving an edit made in
   // that time would overwrite the AI's changes.
   const [isLocked, setIsLocked] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
+
+  // Left and right go to the top of the next column, up and down to the next card.
+  const getKeyboardCoordinates: KeyboardCoordinateGetter = (event, { context }) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[event.code];
+    if (!step) {
+      return;
+    }
+    event.preventDefault();
+    const overId = context.over?.id as string;
+    const columnIndex = board.columns.findIndex(
+      (column) => column.id === overId || column.cardIds.includes(overId)
+    );
+    let targetId: string | undefined;
+    if (event.code === "ArrowLeft" || event.code === "ArrowRight") {
+      const column = board.columns[columnIndex + step];
+      targetId = column?.cardIds[0] ?? column?.id;
+    } else {
+      const cardIds = board.columns[columnIndex]?.cardIds ?? [];
+      targetId = cardIds[cardIds.indexOf(overId) + step];
+    }
+    const rect = targetId && context.droppableRects.get(targetId);
+    return rect ? { x: rect.left, y: rect.top } : undefined;
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: 6 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: getKeyboardCoordinates,
+      // A card dropped during a smooth scroll would land in the wrong place.
+      scrollBehavior: "auto",
     })
   );
 
@@ -80,8 +124,16 @@ export const KanbanBoard = ({
   };
 
   const handleLogout = async () => {
-    await saveQueue.current;
-    onLogout();
+    setIsLoggingOut(true);
+    setLogoutFailed(false);
+    let isSaved = await saveQueue.current;
+    if (!isSaved) {
+      save(board);
+      isSaved = await saveQueue.current;
+    }
+    // Logging out with unsaved changes would lose them.
+    setLogoutFailed(!isSaved || !(await onLogout()));
+    setIsLoggingOut(false);
   };
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -102,7 +154,7 @@ export const KanbanBoard = ({
     });
   };
 
-  // Typing only updates the screen. The title is saved when it loses focus.
+  // Typing only updates the screen. A changed title is saved when it loses focus.
   const handleRenameColumn = (columnId: string, title: string) => {
     setBoard({
       ...board,
@@ -191,6 +243,7 @@ export const KanbanBoard = ({
             <button
               type="button"
               onClick={handleLogout}
+              disabled={isLoggingOut}
               className="ml-auto rounded-full border border-[var(--stroke)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--gray-text)] transition hover:text-[var(--navy-dark)]"
             >
               Log out
@@ -214,16 +267,25 @@ export const KanbanBoard = ({
           </div>
         )}
 
+        {logoutFailed && (
+          <p
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-700"
+          >
+            Unable to log out. Please try again.
+          </p>
+        )}
+
         <div className="flex flex-col gap-6 lg:flex-row-reverse lg:items-start">
           <ChatSidebar onSend={handleChat} />
           <DndContext
             sensors={sensors}
-            collisionDetection={pointerWithin}
+            collisionDetection={detectCollisions}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
           >
             <section
-              inert={isLocked}
+              inert={isLocked || isLoggingOut}
               className={clsx(
                 "grid min-w-0 flex-1 gap-4 transition-opacity lg:grid-cols-[repeat(5,minmax(190px,1fr))] lg:overflow-x-auto lg:pb-14 min-[1400px]:overflow-visible",
                 isLocked && "opacity-60"

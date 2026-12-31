@@ -1,5 +1,5 @@
 import pytest
-from openai import PermissionDeniedError
+from openai import PermissionDeniedError, RateLimitError
 from pydantic import BaseModel, ValidationError
 
 from app import ai
@@ -37,6 +37,14 @@ def test_rejects_empty_answer(openrouter):
     openrouter.response = completion(None)
     with pytest.raises(ValueError, match="did not return a structured answer"):
         ai.ask(QUESTION, Answer)
+
+
+def test_retries_once_when_overloaded(openrouter):
+    openrouter.status = 429
+    openrouter.response = {"error": {"message": "Busy", "code": 429}}
+    with pytest.raises(RateLimitError):
+        ai.ask(QUESTION, Answer)
+    assert len(openrouter.requests) == 2
 
 
 def test_reports_openrouter_errors(openrouter):

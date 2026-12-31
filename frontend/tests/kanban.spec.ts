@@ -121,3 +121,76 @@ test("shows what can be edited, dragged and clicked", async ({ page }) => {
   await edit.click();
   await expect(card).not.toHaveCSS("cursor", "grab");
 });
+
+// Columns fit side by side, scroll sideways, and stack.
+for (const width of [1440, 1100, 390]) {
+  test.describe(`in a ${width}px window`, () => {
+    // Set before the page opens, because resizing cancels a drag.
+    test.use({ viewport: { width, height: 900 } });
+
+    test("moves cards with the keyboard", async ({ page }) => {
+      const card = page.getByTestId("card-card-1");
+      const cardIds = (column: string) =>
+        page
+          .getByTestId(`column-${column}`)
+          .locator('[data-testid^="card-"]')
+          .evaluateAll((cards) => cards.map((element) => element.dataset.testid));
+      const drag = async (...keys: string[]) => {
+        await card.focus();
+        for (const key of ["Space", ...keys, "Space"]) {
+          await page.keyboard.press(key);
+          // dnd-kit measures the board and animates between key presses.
+          await page.waitForTimeout(400);
+        }
+      };
+
+      await drag("ArrowDown");
+      expect(await cardIds("col-backlog")).toEqual(["card-card-2", "card-card-1"]);
+
+      await drag("ArrowUp");
+      expect(await cardIds("col-backlog")).toEqual(["card-card-1", "card-card-2"]);
+
+      await drag("ArrowRight");
+      expect(await cardIds("col-backlog")).toEqual(["card-card-2"]);
+      expect(await cardIds("col-discovery")).toEqual(["card-card-1", "card-card-3"]);
+
+      // Into an empty column.
+      await page.getByTestId("card-card-6").getByRole("button", { name: /^delete/i }).click();
+      await drag("ArrowRight", "ArrowRight");
+      expect(await cardIds("col-review")).toEqual(["card-card-1"]);
+
+      await drag("ArrowRight", "ArrowDown");
+      expect(await cardIds("col-done")).toEqual(["card-card-7", "card-card-1", "card-card-8"]);
+
+      await drag("ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft");
+      expect(await cardIds("col-backlog")).toEqual(["card-card-1", "card-card-2"]);
+    });
+  });
+}
+
+test("uses the keyboard to press buttons on a card", async ({ page }) => {
+  const card = page.getByTestId("card-card-1");
+  await card.getByRole("button", { name: /^edit/i }).press("Enter");
+  await card.getByLabel("Card title").fill("Typed with spaces");
+  await card.getByLabel("Card title").press("Enter");
+  await expect(card.getByText("Typed with spaces")).toBeVisible();
+
+  await card.getByRole("button", { name: /^delete/i }).press("Space");
+  await expect(card).toHaveCount(0);
+});
+
+test("shows line breaks and wraps long words in a card", async ({ page }) => {
+  const card = page.getByTestId("card-card-1");
+  await card.getByRole("button", { name: /^edit/i }).click();
+  await card.getByLabel("Card title").fill(`https://example.com/${"a".repeat(80)}`);
+  await card.getByLabel("Details").fill(`one\ntwo\n${"b".repeat(80)}`);
+  await card.getByRole("button", { name: "Save" }).click();
+
+  const details = card.getByText(/^one/);
+  expect(await details.innerText()).toContain("one\ntwo\n");
+  await expect(details).toHaveCSS("white-space", "pre-wrap");
+  const overflow = await card.evaluate(
+    (element) => element.scrollWidth - element.clientWidth
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

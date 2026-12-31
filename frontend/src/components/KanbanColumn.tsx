@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import clsx from "clsx";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -25,6 +26,7 @@ export const KanbanColumn = ({
   onDeleteCard,
 }: KanbanColumnProps) => {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
+  const titleOnFocus = useRef(column.title);
 
   return (
     <section
@@ -46,7 +48,15 @@ export const KanbanColumn = ({
           <input
             value={column.title}
             onChange={(event) => onRename(column.id, event.target.value)}
-            onBlur={onRenameEnd}
+            onFocus={() => {
+              titleOnFocus.current = column.title;
+            }}
+            onBlur={() => {
+              // Saving an unchanged board could overwrite changes from another tab.
+              if (column.title !== titleOnFocus.current) {
+                onRenameEnd();
+              }
+            }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.currentTarget.blur();

@@ -29,13 +29,14 @@ A Kanban board demo in Next.js 16 (App Router), React 19, TypeScript and Tailwin
 - Five fixed columns that can be renamed
 - Cards can be added, edited, removed and dragged within or between columns
 - A card cannot be dragged while it is being edited
-- Drag and drop uses dnd-kit with a pointer sensor that activates after 6px, so clicks still work
+- Drag and drop uses dnd-kit with a pointer sensor that activates after 6px, so clicks still work, and a keyboard sensor (space, then the arrow keys). `getKeyboardCoordinates` in `KanbanBoard` decides where each arrow key goes
 
 ## Saving
 
-- Every change updates the screen at once, then saves the whole board. Column titles are saved on Enter or when they lose focus
+- Every change updates the screen at once, then saves the whole board. Column titles are saved on Enter or when they lose focus, if they changed
 - Saves run one at a time, so an older board never overwrites a newer one
 - A failed save shows a message with a retry button. A 401 returns to the login form
+- Logging out retries a failed save first, and does not go ahead if it fails again
 
 ## Chat
 

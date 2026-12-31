@@ -73,6 +73,17 @@ describe("App", () => {
     );
   });
 
+  it("shows an error when signing in cannot reach the server", async () => {
+    respondWith(401);
+    fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+    render(<App />);
+    await signIn();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unable to sign in. Please try again."
+    );
+  });
+
   it("shows an error when the board cannot be loaded", async () => {
     respondWith(500);
     render(<App />);
@@ -89,6 +100,26 @@ describe("App", () => {
     expect(await screen.findByLabelText("Username")).toBeInTheDocument();
     expect(fetchMock.mock.calls[1][0]).toBe("/api/logout");
     expect(screen.queryAllByTestId(/^column-/)).toHaveLength(0);
+  });
+
+  it.each([
+    ["the server fails", async () => new Response(null, { status: 500 })],
+    ["the network fails", async () => Promise.reject(new TypeError("offline"))],
+  ])("stays on the board if logging out fails because %s", async (_name, respond) => {
+    respondWith(testBoard);
+    fetchMock.mockImplementationOnce(respond);
+    render(<App />);
+    const button = await screen.findByRole("button", { name: "Log out" });
+    await userEvent.click(button);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Unable to log out. Please try again."
+    );
+    expect(screen.getAllByTestId(/^column-/)).toHaveLength(5);
+
+    respondWith(204);
+    await userEvent.click(button);
+    expect(await screen.findByLabelText("Username")).toBeInTheDocument();
   });
 
   it("returns to the login form when the session has expired", async () => {

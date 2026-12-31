@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { CSS, useCombinedRefs } from "@dnd-kit/utilities";
 import clsx from "clsx";
 import type { Card } from "@/lib/kanban";
 import { CardForm } from "@/components/CardForm";
@@ -16,8 +16,17 @@ const actionClassName =
 
 export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: card.id, disabled: isEditing });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: card.id, disabled: isEditing });
+  // As the activator, only the card starts a keyboard drag, not its buttons.
+  const cardRef = useCombinedRefs(setNodeRef, setActivatorNodeRef);
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -29,7 +38,7 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
 
   return (
     <article
-      ref={setNodeRef}
+      ref={cardRef}
       style={style}
       className={clsx(
         "rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_12px_24px_rgba(3,33,71,0.08)]",
@@ -42,6 +51,8 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
     >
       {isEditing ? (
         <CardForm
+          // Starts again if the AI changes the card, so saving cannot undo that.
+          key={JSON.stringify([card.title, card.details])}
           initialTitle={card.title}
           initialDetails={card.details}
           submitLabel="Save"
@@ -53,10 +64,10 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
         />
       ) : (
         <>
-          <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
+          <h4 className="wrap-anywhere font-display text-base font-semibold text-[var(--navy-dark)]">
             {card.title}
           </h4>
-          <p className="mt-2 text-sm leading-6 text-[var(--gray-text)]">
+          <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm leading-6 text-[var(--gray-text)]">
             {card.details}
           </p>
           <div className="mt-2 flex justify-end gap-1">

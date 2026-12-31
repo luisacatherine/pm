@@ -24,8 +24,11 @@ export const App = () => {
   }, []);
 
   const handleLogout = async () => {
-    await logout();
-    setState("signed-out");
+    const isLoggedOut = await logout();
+    if (isLoggedOut) {
+      setState("signed-out");
+    }
+    return isLoggedOut;
   };
 
   if (state === "loading") {

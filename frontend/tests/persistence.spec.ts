@@ -88,3 +88,20 @@ test("keeps a column title saved with Enter", async ({ page }) => {
   await page.reload();
   await expect(title).toHaveValue("Ideas");
 });
+
+test("keeps a card added in another tab when a title is only clicked", async ({ page }) => {
+  const otherTab = await page.context().newPage();
+  await otherTab.goto("/");
+  const review = otherTab.getByTestId("column-col-review");
+  await review.getByRole("button", { name: "Add a card" }).click();
+  await review.getByLabel("Card title").fill("From another tab");
+  await andSave(otherTab, () => review.getByRole("button", { name: "Add card" }).click());
+
+  const title = page.getByTestId("column-col-backlog").getByLabel("Column title");
+  await title.click();
+  await title.blur();
+  // Logging out waits for any save to finish.
+  await page.getByRole("button", { name: "Log out" }).click();
+  await signIn(page);
+  await expect(page.getByText("From another tab")).toBeVisible();
+});

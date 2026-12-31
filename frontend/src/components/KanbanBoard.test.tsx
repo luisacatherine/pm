@@ -25,6 +25,7 @@ const deleteCard = (title: string) =>
 
 beforeEach(() => {
   vi.resetAllMocks();
+  onLogout.mockResolvedValue(true);
   fetchMock.mockImplementation(async () => new Response(null, { status: 204 }));
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -171,6 +172,13 @@ describe("saving", () => {
     expect(savedBoards()[0].columns[0].title).toBe("Backlog items");
   });
 
+  it("does not save a column title that did not change", async () => {
+    renderBoard();
+    await userEvent.click(within(getFirstColumn()).getByLabelText("Column title"));
+    await userEvent.tab();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("saves an added card", async () => {
     renderBoard();
     const column = getFirstColumn();
@@ -225,6 +233,29 @@ describe("saving", () => {
 
     pending.resolve(new Response(null, { status: 204 }));
     await waitFor(() => expect(onLogout).toHaveBeenCalled());
+  });
+
+  it("saves failed changes before logging out", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }));
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+
+    await waitFor(() => expect(onLogout).toHaveBeenCalled());
+    expect(savedBoards()).toHaveLength(2);
+    expect(savedBoards()[1]).toEqual(savedBoards()[0]);
+  });
+
+  it("does not log out while changes cannot be saved", async () => {
+    fetchMock.mockImplementation(async () => new Response(null, { status: 500 }));
+    renderBoard();
+    await deleteCard("Align roadmap themes");
+    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+
+    expect(await screen.findByText(/^Unable to log out/)).toBeInTheDocument();
+    expect(screen.getByText(/^Your latest changes are not saved/)).toBeInTheDocument();
+    expect(onLogout).not.toHaveBeenCalled();
+    expect(getFirstColumn().parentElement).not.toHaveAttribute("inert");
   });
 
   it.each([
@@ -287,6 +318,25 @@ describe("chat", () => {
       message: "Rename the first card",
       history: [],
     });
+  });
+
+  it("updates an open edit form when the AI changes its card", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ reply: "Renamed it.", board: changedBoard })
+    );
+    renderBoard();
+    for (const id of ["card-1", "card-2"]) {
+      const card = within(screen.getByTestId(`card-${id}`));
+      await userEvent.click(card.getByRole("button", { name: /^edit/i }));
+      await userEvent.type(card.getByLabelText("Card title"), " draft");
+    }
+    await sendMessage("Rename the first card");
+    await screen.findByText("Renamed it.");
+
+    const title = (id: string) =>
+      within(screen.getByTestId(`card-${id}`)).getByLabelText("Card title");
+    expect(title("card-1")).toHaveValue("Changed by AI");
+    expect(title("card-2")).toHaveValue("Gather customer signals draft");
   });
 
   it("sends the conversation with the next message", async () => {

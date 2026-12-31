@@ -12,8 +12,12 @@ def ask[T: BaseModel](
     messages: list[ChatCompletionMessageParam], response_format: type[T]
 ) -> T:
     """Send messages to the AI and return its answer as the given model."""
+    # The board is locked while waiting, so limit the total to about 90 seconds.
     client = OpenAI(
-        base_url=BASE_URL, api_key=os.environ["OPENROUTER_API_KEY"], timeout=60
+        base_url=BASE_URL,
+        api_key=os.environ["OPENROUTER_API_KEY"],
+        timeout=45,
+        max_retries=1,
     )
     completion = client.chat.completions.parse(
         model=MODEL,

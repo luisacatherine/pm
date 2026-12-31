@@ -17,10 +17,10 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    const response = await login(username, password);
-    if (response.ok) {
+    const result = await login(username, password);
+    if (result === "signed-in") {
       onLogin();
-    } else if (response.status === 401) {
+    } else if (result === "incorrect") {
       setError("Incorrect username or password.");
     } else {
       setError("Unable to sign in. Please try again.");

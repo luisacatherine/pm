@@ -7,10 +7,29 @@ const sendJson = (url: string, method: string, body: unknown) =>
     body: JSON.stringify(body),
   });
 
-export const login = (username: string, password: string) =>
-  sendJson("/api/login", "POST", { username, password });
+export const login = async (
+  username: string,
+  password: string
+): Promise<"signed-in" | "incorrect" | "failed"> => {
+  try {
+    const response = await sendJson("/api/login", "POST", { username, password });
+    if (response.status === 401) {
+      return "incorrect";
+    }
+    return response.ok ? "signed-in" : "failed";
+  } catch {
+    return "failed";
+  }
+};
 
-export const logout = () => fetch("/api/logout", { method: "POST" });
+/** Returns whether it worked. */
+export const logout = async (): Promise<boolean> => {
+  try {
+    return (await fetch("/api/logout", { method: "POST" })).ok;
+  } catch {
+    return false;
+  }
+};
 
 /** Returns null when not signed in. */
 export const fetchBoard = async (): Promise<BoardData | null> => {
