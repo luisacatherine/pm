@@ -1,4 +1,4 @@
-FROM node:26-slim AS frontend
+FROM node:26-alpine AS frontend
 
 WORKDIR /app/frontend
 
@@ -9,12 +9,17 @@ COPY frontend ./
 RUN npm run build
 
 
-FROM ghcr.io/astral-sh/uv:python3.14-trixie-slim
+FROM python:3.14-alpine3.24
+
+# Apply security updates, and remove pip because uv installs the packages.
+RUN apk upgrade --no-cache && pip uninstall -y --root-user-action=ignore pip
 
 WORKDIR /app/backend
 
 COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --locked --no-dev
+# uv is only mounted for this step, so it is not in the final image.
+RUN --mount=from=ghcr.io/astral-sh/uv,source=/uv,target=/bin/uv \
+    uv sync --locked --no-dev --no-cache
 
 COPY backend/app ./app
 COPY --from=frontend /app/frontend/out /app/frontend/out
