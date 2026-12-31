@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS, useCombinedRefs } from "@dnd-kit/utilities";
 import clsx from "clsx";
+import { Pencil, Trash2 } from "lucide-react";
 import type { Card } from "@/lib/kanban";
 import { CardForm } from "@/components/CardForm";
 
@@ -12,7 +13,7 @@ type KanbanCardProps = {
 };
 
 const actionClassName =
-  "rounded-full border border-transparent px-2 py-1 text-xs font-semibold text-[var(--gray-text)] transition hover:border-[var(--stroke)] hover:text-[var(--navy-dark)]";
+  "rounded-md p-1 text-[var(--gray-text)] transition hover:bg-[var(--lane)]";
 
 export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -41,10 +42,10 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
       ref={cardRef}
       style={style}
       className={clsx(
-        "rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_12px_24px_rgba(3,33,71,0.08)]",
+        "rounded-lg border border-transparent bg-white p-3 shadow-[var(--shadow)]",
         "transition-all duration-150",
         !isEditing && "cursor-grab hover:border-[var(--primary-blue)]",
-        isDragging && "opacity-60 shadow-[0_18px_32px_rgba(3,33,71,0.16)]"
+        isDragging && "opacity-60"
       )}
       {...dragProps}
       data-testid={`card-${card.id}`}
@@ -64,30 +65,33 @@ export const KanbanCard = ({ card, onEdit, onDelete }: KanbanCardProps) => {
         />
       ) : (
         <>
-          <h4 className="wrap-anywhere font-display text-base font-semibold text-[var(--navy-dark)]">
-            {card.title}
-          </h4>
-          <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm leading-6 text-[var(--gray-text)]">
-            {card.details || "No details yet."}
-          </p>
-          <div className="mt-2 flex justify-end gap-1">
+          {/* Floated so a long title wraps underneath and uses the full width. */}
+          <div className="float-right -mr-1 -mt-0.5 flex">
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className={actionClassName}
+              className={clsx(actionClassName, "hover:text-[var(--navy-dark)]")}
               aria-label={`Edit ${card.title}`}
+              title="Edit"
             >
-              Edit
+              <Pencil size={16} aria-hidden />
             </button>
             <button
               type="button"
               onClick={() => onDelete(card.id)}
-              className={actionClassName}
+              className={clsx(actionClassName, "hover:text-red-700")}
               aria-label={`Delete ${card.title}`}
+              title="Delete"
             >
-              Delete
+              <Trash2 size={16} aria-hidden />
             </button>
           </div>
+          <h4 className="wrap-anywhere font-display text-[15px] leading-snug font-semibold text-[var(--navy-dark)]">
+            {card.title}
+          </h4>
+          <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-sm leading-normal text-[var(--gray-text)]">
+            {card.details || "No details yet."}
+          </p>
         </>
       )}
     </article>

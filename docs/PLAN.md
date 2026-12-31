@@ -44,7 +44,7 @@ AI:
 - The board is locked while the AI answers. Every save sends the whole board, so an edit made in that time would overwrite the AI's changes.
 - A chat message waits for pending saves, and is not sent while changes are unsaved, because the reply replaces the board on screen.
 - A message that fails returns to the input so it can be sent again, and is left out of the conversation.
-- The chat sits beside the board on wide screens and above it on narrow ones. The columns scroll sideways when they do not all fit.
+- The chat sits beside the board on wide screens and above it on narrow ones. The columns scroll sideways when they do not all fit, and stack on phones.
 
 Testing:
 - End-to-end tests use the installed Google Chrome and their own temporary container on port 18000, so they never touch the real board. They run one at a time because they share one account.

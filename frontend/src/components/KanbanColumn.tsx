@@ -32,47 +32,43 @@ export const KanbanColumn = ({
     <section
       ref={setNodeRef}
       className={clsx(
-        "flex min-h-[520px] flex-col rounded-3xl border border-[var(--stroke)] bg-[var(--surface-strong)] p-4 shadow-[var(--shadow)] transition",
+        "flex min-w-0 flex-col rounded-xl bg-[var(--lane)] p-2 transition",
         isOver && "ring-2 ring-[var(--accent-yellow)]"
       )}
       data-testid={`column-${column.id}`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="w-full">
-          <div className="flex items-center gap-3">
-            <div className="h-2 w-10 rounded-full bg-[var(--accent-yellow)]" />
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
-              {cards.length} {cards.length === 1 ? "card" : "cards"}
-            </span>
-          </div>
-          <input
-            value={column.title}
-            onChange={(event) => onRename(column.id, event.target.value)}
-            onFocus={() => {
-              titleOnFocus.current = column.title;
-            }}
-            onBlur={() => {
-              if (!column.title.trim()) {
-                onRename(column.id, titleOnFocus.current);
-                return;
-              }
-              // Saving an unchanged board could overwrite changes from another tab.
-              if (column.title !== titleOnFocus.current) {
-                onRenameEnd();
-              }
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.currentTarget.blur();
-              }
-            }}
-            className="-mx-2 mt-2 w-[calc(100%+1rem)] cursor-text rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-lg font-semibold text-[var(--navy-dark)] outline-none transition hover:border-[var(--gray-text)] hover:bg-[var(--surface)] focus:border-[var(--primary-blue)] focus:bg-white"
-            title="Click to rename"
-            aria-label={`Column title: ${column.title}`}
-          />
-        </div>
+      <div className="flex items-center gap-2">
+        <input
+          value={column.title}
+          onChange={(event) => onRename(column.id, event.target.value)}
+          onFocus={() => {
+            titleOnFocus.current = column.title;
+          }}
+          onBlur={() => {
+            if (!column.title.trim()) {
+              onRename(column.id, titleOnFocus.current);
+              return;
+            }
+            // Saving an unchanged board could overwrite changes from another tab.
+            if (column.title !== titleOnFocus.current) {
+              onRenameEnd();
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.currentTarget.blur();
+            }
+          }}
+          className="min-w-0 flex-1 cursor-text text-ellipsis rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-base font-semibold text-[var(--navy-dark)] outline-none transition hover:border-[var(--gray-text)] focus:border-[var(--primary-blue)] focus:bg-white"
+          title="Click to rename"
+          aria-label={`Column title: ${column.title}`}
+        />
+        <span className="px-1 text-sm font-semibold tabular-nums">
+          {cards.length}
+          <span className="sr-only">{cards.length === 1 ? " card" : " cards"}</span>
+        </span>
       </div>
-      <div className="mt-4 flex flex-1 flex-col gap-3">
+      <div className="mt-2 flex flex-col gap-2">
         <SortableContext items={column.cardIds} strategy={verticalListSortingStrategy}>
           {cards.map((card) => (
             <KanbanCard
@@ -84,7 +80,7 @@ export const KanbanColumn = ({
           ))}
         </SortableContext>
         {cards.length === 0 && (
-          <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--stroke)] px-3 py-6 text-center text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gray-text)]">
+          <div className="rounded-lg border border-dashed border-[var(--gray-text)] px-3 py-6 text-center text-sm">
             Drop a card here
           </div>
         )}

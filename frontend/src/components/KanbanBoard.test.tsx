@@ -46,8 +46,8 @@ describe("KanbanBoard", () => {
     renderBoard();
     expect(screen.getByLabelText("Column title: Backlog")).toHaveValue("Backlog");
     expect(screen.getByLabelText("Column title: Done")).toHaveValue("Done");
-    expect(within(getFirstColumn()).getByText("2 cards")).toBeInTheDocument();
-    expect(screen.getAllByText("1 card")).toHaveLength(2);
+    expect(getFirstColumn()).toHaveTextContent("2 cards");
+    expect(screen.getByTestId("column-col-review")).toHaveTextContent(/1 card(?!s)/);
   });
 
   it("renames a column", async () => {

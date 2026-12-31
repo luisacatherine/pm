@@ -7,7 +7,7 @@ type LoginFormProps = {
 
 const labelClassName = "block text-sm font-semibold text-[var(--navy-dark)]";
 const inputClassName =
-  "mt-2 w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]";
+  "mt-2 w-full rounded-lg border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]";
 
 export const LoginForm = ({ onLogin }: LoginFormProps) => {
   const [username, setUsername] = useState("");
@@ -28,8 +28,8 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <div className="w-full max-w-sm rounded-3xl border border-[var(--stroke)] bg-[var(--surface-strong)] p-8 shadow-[var(--shadow)]">
+    <main className="flex min-h-dvh items-center justify-center bg-[var(--navy-dark)] px-6">
+      <div className="w-full max-w-sm rounded-xl border border-[var(--stroke)] bg-[var(--surface-strong)] p-8 shadow-[var(--shadow-raised)]">
         <div className="h-2 w-10 rounded-full bg-[var(--accent-yellow)]" />
         <h1 className="mt-4 font-display text-3xl font-semibold text-[var(--navy-dark)]">
           Kanban Studio
@@ -66,7 +66,7 @@ export const LoginForm = ({ onLogin }: LoginFormProps) => {
           )}
           <button
             type="submit"
-            className="w-full rounded-full bg-[var(--secondary-purple)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
+            className="w-full rounded-lg bg-[var(--secondary-purple)] px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
           >
             Sign in
           </button>

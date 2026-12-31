@@ -194,3 +194,18 @@ test("shows line breaks and wraps long words in a card", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+for (const width of [1440, 1920, 2560]) {
+  test(`fills a ${width}px window with the columns and chat`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const first = await page.getByTestId("column-col-backlog").boundingBox();
+    const last = await page.getByTestId("column-col-done").boundingBox();
+    const chat = await page.getByLabel("AI assistant").boundingBox();
+    if (!first || !last || !chat) {
+      throw new Error("Unable to measure the layout.");
+    }
+    expect(first.x).toBeLessThanOrEqual(16);
+    expect(chat.x - (last.x + last.width)).toBeCloseTo(16, 0);
+    expect(chat.x + chat.width).toBe(width - 16);
+  });
+}

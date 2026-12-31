@@ -13,7 +13,7 @@ The Kanban board app, in Next.js 16 (App Router), React 19, TypeScript and Tailw
 - `src/components/LoginForm.tsx`: username and password form
 - `src/components/KanbanBoard.tsx`: component that owns all board state and drag and drop handling
 - `src/components/KanbanColumn.tsx`: drop target with an editable title, its cards and the new card form
-- `src/components/KanbanCard.tsx`: draggable card with edit and delete buttons; editing happens in place
+- `src/components/KanbanCard.tsx`: draggable card with edit and delete icon buttons; editing happens in place
 - `src/components/KanbanCardPreview.tsx`: card shown under the pointer while dragging
 - `src/components/CardForm.tsx`: title and details form shared by adding and editing
 - `src/components/NewCardForm.tsx`: button that expands into the form for adding a card
@@ -30,6 +30,13 @@ The Kanban board app, in Next.js 16 (App Router), React 19, TypeScript and Tailw
 - Cards can be added, edited, removed and dragged within or between columns
 - A card cannot be dragged while it is being edited
 - Drag and drop uses dnd-kit with a pointer sensor that activates after 6px, so clicks still work, and a keyboard sensor (space, then the arrow keys). `getKeyboardCoordinates` in `KanbanBoard` decides where each arrow key goes
+
+## Layout
+
+- A header, then the board and the chat fill the rest of the window at any width. In short windows they keep a minimum height and the page scrolls
+- From 1024px the chat is a panel on the right, as tall as the board, and the board scrolls inside its own area. Below that the chat is above the board
+- From 768px the five columns share the width, and scroll sideways when each would be under 200px. Below that they stack
+- Icons come from `lucide-react`. A button with only an icon needs an `aria-label` and a `title`
 
 ## Saving
 

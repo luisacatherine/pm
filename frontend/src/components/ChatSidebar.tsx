@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import clsx from "clsx";
+import { SendHorizontal } from "lucide-react";
 import type { ChatMessage } from "@/lib/api";
 
 type ChatSidebarProps = {
@@ -60,17 +61,16 @@ export const ChatSidebar = ({ onSend }: ChatSidebarProps) => {
   return (
     <aside
       aria-label="AI assistant"
-      className="flex w-full shrink-0 flex-col rounded-3xl border border-[var(--stroke)] bg-white p-5 shadow-[var(--shadow)] lg:sticky lg:top-6 lg:h-[min(720px,calc(100vh-3rem))] lg:w-72"
+      className="mx-4 mt-4 flex shrink-0 flex-col rounded-xl border border-[var(--stroke)] bg-white p-4 lg:mb-4 lg:ml-0 lg:w-72 2xl:w-96"
     >
-      <div className="h-2 w-10 rounded-full bg-[var(--accent-yellow)]" />
-      <h2 className="mt-3 font-display text-lg font-semibold text-[var(--navy-dark)]">
+      <h2 className="font-display text-base font-semibold text-[var(--navy-dark)]">
         AI assistant
       </h2>
 
       <div
         ref={log}
         role="log"
-        className="mt-4 flex max-h-60 flex-1 flex-col gap-3 overflow-y-auto lg:max-h-none"
+        className="mt-2 flex max-h-60 flex-1 flex-col gap-3 overflow-y-auto lg:max-h-none"
       >
         {shown.length === 0 && (
           <p className="text-sm leading-6 text-[var(--gray-text)]">
@@ -81,10 +81,10 @@ export const ChatSidebar = ({ onSend }: ChatSidebarProps) => {
           <p
             key={index}
             className={clsx(
-              "max-w-[90%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm leading-6 wrap-anywhere",
+              "max-w-[90%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm leading-6 wrap-anywhere",
               message.role === "user"
                 ? "self-end bg-[var(--navy-dark)] text-white"
-                : "self-start bg-[var(--surface)] text-[var(--navy-dark)]"
+                : "self-start bg-[var(--lane)] text-[var(--navy-dark)]"
             )}
           >
             {message.content}
@@ -110,14 +110,16 @@ export const ChatSidebar = ({ onSend }: ChatSidebarProps) => {
           readOnly={pending !== null}
           placeholder="Message"
           aria-label="Message"
-          className="min-w-0 flex-1 rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
+          className="min-w-0 flex-1 rounded-lg border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
         />
         <button
           type="submit"
           disabled={pending !== null}
-          className="rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110 disabled:cursor-default disabled:opacity-50"
+          className="rounded-lg bg-[var(--secondary-purple)] px-3 text-white transition hover:brightness-110 disabled:cursor-default disabled:opacity-50"
+          aria-label="Send"
+          title="Send"
         >
-          Send
+          <SendHorizontal size={18} aria-hidden />
         </button>
       </form>
     </aside>
