@@ -1,0 +1,53 @@
+{
+  "tables": {
+    "users": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY",
+        "username": "TEXT NOT NULL UNIQUE"
+      }
+    },
+    "boards": {
+      "columns": {
+        "id": "INTEGER PRIMARY KEY",
+        "user_id": "INTEGER NOT NULL UNIQUE REFERENCES users(id)",
+        "data": "TEXT NOT NULL"
+      }
+    }
+  },
+  "boardData": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "columns": {
+        "type": "array",
+        "minItems": 5,
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "title": { "type": "string" },
+            "cardIds": { "type": "array", "items": { "type": "string" } }
+          },
+          "required": ["id", "title", "cardIds"],
+          "additionalProperties": false
+        }
+      },
+      "cards": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string" },
+            "title": { "type": "string", "minLength": 1 },
+            "details": { "type": "string" }
+          },
+          "required": ["id", "title", "details"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["columns", "cards"],
+    "additionalProperties": false
+  }
+}

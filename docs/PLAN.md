@@ -83,9 +83,9 @@ Success criteria: the board is visible only after signing in, and logging out re
 
 ## Part 5: Database modeling
 
-- [ ] Write the schema in `docs/schema.json`
-- [ ] Document the approach in `docs/DATABASE.md`: tables, board JSON shape, seeding, volume, trade-offs
-- [ ] User signs off the schema
+- [x] Write the schema in `docs/schema.json`
+- [x] Document the approach in `docs/DATABASE.md`: tables, board JSON shape, seeding, volume, trade-offs
+- [x] User signs off the schema
 
 Proposed tables:
 
